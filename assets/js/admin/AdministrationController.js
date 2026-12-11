@@ -1,5 +1,5 @@
 import { AdminApi, ADMIN_RESOURCE_DEFINITIONS } from "./AdminApi.js?v=20261124-2";
-import { AdministrationView } from "./AdministrationView.js?v=20261210-1";
+import { AdministrationView } from "./AdministrationView.js?v=20261210-2";
 
 const TOKEN_KEY = "control-iot:access-token";
 const GUEST_TOKEN_KEY = "control-iot:guest-token";
@@ -43,8 +43,7 @@ export class AdministrationController {
     this.view.dashboardTabs?.querySelectorAll("[data-admin-tab]").forEach((tab) => {
       tab.addEventListener("click", () => this.view.selectDashboardTab(tab.dataset.adminTab));
     });
-    this.view.loginForm.addEventListener("submit", (event) => { event.preventDefault(); void this.login(this.view.loginForm, this.view.loginStatus, "control"); });
-    this.view.adminLoginForm.addEventListener("submit", (event) => { event.preventDefault(); void this.login(this.view.adminLoginForm, this.view.adminLoginStatus, "admin"); });
+    this.view.loginForm.addEventListener("submit", (event) => { event.preventDefault(); void this.login(this.view.loginForm, this.view.loginStatus); });
     this.view.accessTabs?.addEventListener("click", (event) => {
       if (event.target.closest('[data-access-tab="guest"]')) void this.loadGuestCatalog();
     });
@@ -103,22 +102,19 @@ export class AdministrationController {
   async initializeGoogleLogin() {
     const slots = [
       this.view.root.querySelector("#google-login-button-user"),
-      this.view.root.querySelector("#google-login-button-admin"),
     ].filter(Boolean);
     if (!slots.length) return;
     try {
       const config = await this.api.googleConfig();
       if (!config?.enabled || !config.client_id) {
         this.view.setLoginStatus("Google aún no está habilitado; falta configurar GOOGLE_OAUTH_CLIENT_ID en la API.", "", this.view.loginStatus);
-        this.view.setLoginStatus("Google aún no está habilitado; falta configurar GOOGLE_OAUTH_CLIENT_ID en la API.", "", this.view.adminLoginStatus);
         return;
       }
       await this.loadGoogleIdentityScript();
       window.google.accounts.id.initialize({
         client_id: config.client_id,
         callback: (response) => {
-          const destination = this.view.accessTab === "admin" ? "admin" : "control";
-          void this.loginWithGoogle(response.credential, destination);
+          void this.loginWithGoogle(response.credential);
         },
         auto_select: false,
         cancel_on_tap_outside: true,
@@ -135,14 +131,13 @@ export class AdministrationController {
       }
     } catch {
       this.view.setLoginStatus("No se pudo cargar el acceso de Google. Puedes iniciar sesión con correo y contraseña.", "error", this.view.loginStatus);
-      this.view.setLoginStatus("No se pudo cargar el acceso de Google. Puedes iniciar sesión con correo y contraseña.", "error", this.view.adminLoginStatus);
     }
   }
-  async loginWithGoogle(credential, destination) {
+  async loginWithGoogle(credential) {
     if (this.loading || !credential) return;
     const authRevision = ++this.authRevision;
     this.loading = true;
-    const status = destination === "admin" ? this.view.adminLoginStatus : this.view.loginStatus;
+    const status = this.view.loginStatus;
     this.view.setLoginStatus("Validando la cuenta de Google con la API…", "", status);
     try {
       const result = await this.api.loginWithGoogle(credential);
@@ -153,12 +148,9 @@ export class AdministrationController {
       sessionStorage.setItem(TOKEN_KEY, result.access_token);
       const principal = await this.api.me();
       if (authRevision !== this.authRevision) return;
-      if (destination === "admin" && !principal.roles.includes("ADMINISTRADOR")) {
-        throw new Error("La cuenta de Google no tiene rol de administrador. Usa la pestaña Usuario o una cuenta administradora.");
-      }
       if (!principal.roles.includes("ADMINISTRADOR")) sessionStorage.removeItem("control-iot:selected-vehicle");
-      sessionStorage.setItem("control-iot:active-view", destination === "admin" ? "admin" : "control");
       this.acceptPrincipal(principal);
+      sessionStorage.setItem("control-iot:active-view", principal.roles.includes("ADMINISTRADOR") ? "admin" : "control");
     } catch (error) {
       if (authRevision !== this.authRevision) return;
       this.clearToken();
@@ -224,7 +216,7 @@ export class AdministrationController {
       this.onIdentityChange(null);
     }
   }
-  async login(form, status, destination) {
+  async login(form, status) {
     if (this.loading) return;
     const authRevision = ++this.authRevision;
     this.loading = true;
@@ -238,13 +230,10 @@ export class AdministrationController {
       sessionStorage.setItem(TOKEN_KEY, result.access_token);
       const principal = await this.api.me();
       if (authRevision !== this.authRevision) return;
-      if (destination === "admin" && !principal.roles.includes("ADMINISTRADOR")) {
-        throw new Error("La cuenta ingresada no tiene permisos de administrador. Usa la pestaña Usuario o una cuenta administradora.");
-      }
       if (!principal.roles.includes("ADMINISTRADOR")) sessionStorage.removeItem("control-iot:selected-vehicle");
       form.reset();
       this.acceptPrincipal(principal);
-      sessionStorage.setItem("control-iot:active-view", destination === "admin" ? "admin" : "control");
+      sessionStorage.setItem("control-iot:active-view", principal.roles.includes("ADMINISTRADOR") ? "admin" : "control");
       // La autenticación se mantiene en esta página. loadVehicles abre el
       // carrito asignado o deja al usuario en Mis vehículos si no tiene uno.
     } catch (error) {

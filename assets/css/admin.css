@@ -22,7 +22,7 @@
   box-shadow: 0 14px 32px #44316a14;
 }
 .admin-login-card { width: min(100%, 760px); margin-inline: auto; }
-.access-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; padding: 5px; border: 1px solid #e8deef; border-radius: 15px; background: #f8f3fb; }
+.access-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; padding: 5px; border: 1px solid #e8deef; border-radius: 15px; background: #f8f3fb; }
 .access-tabs button { min-width: 0; min-height: 42px; padding: 7px 10px; border: 1px solid transparent; border-radius: 11px; color: #655775; background: transparent; font: inherit; font-size: .82rem; font-weight: 850; cursor: pointer; }
 .access-tabs button.is-active { border-color: #e5d6ed; color: #514067; background: linear-gradient(110deg,#ffe7f1,#e4f2ff); box-shadow: 0 3px 10px #725d9620; }
 .access-tabs button:focus-visible { outline: 3px solid #8460bd; outline-offset: 2px; }
@@ -1471,6 +1471,9 @@
   .page-shell:not(.demo-page-active) .app-footer { min-height: 14px !important; }
 }
 
+/* Inicio de sesión: una sola cuenta (rol resuelto por la API) y modo invitado. */
+.access-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 /* Phones and tablets: let the document grow so no view is trapped in a clipped viewport. */
 @media (max-width: 1024px) {
   html,
@@ -2047,7 +2050,7 @@
     padding: clamp(10px, 3vw, 22px) !important;
     overflow: visible !important;
   }
-  .access-tabs { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-bottom: 12px; padding: 3px; }
+  .access-tabs { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-bottom: 12px; padding: 3px; }
   .access-tabs button { min-height: 40px; padding: 5px 3px; font-size: clamp(.64rem, 2.5vw, .82rem); overflow-wrap: anywhere; }
   .access-panel, .access-panel > *, .admin-login-intro > div { min-width: 0; max-width: 100%; }
   .admin-login-form { width: 100%; grid-template-columns: minmax(0, 1fr) !important; gap: 9px; }

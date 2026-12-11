@@ -11,7 +11,7 @@ import { BubbleEffects } from "../ui/BubbleEffects.js?v=20261109-3";
 import { ControlView } from "../ui/ControlView.js?v=20261125-1";
 import { MonitoringView } from "../monitoring/MonitoringView.js?v=20261125-2";
 import { MonitorSynchronizer } from "../monitoring/MonitorSynchronizer.js?v=20261112-1";
-import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-1";
+import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-2";
 
 
 export class ControlApplication {

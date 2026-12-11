@@ -6,8 +6,6 @@ export class AdministrationView {
     this.loginPanel = root.querySelector("#admin-login-panel");
     this.loginForm = root.querySelector("#admin-login-form");
     this.loginStatus = root.querySelector("#admin-login-status");
-    this.adminLoginForm = root.querySelector("#admin-account-login-form");
-    this.adminLoginStatus = root.querySelector("#admin-account-login-status");
     this.accessTabs = root.querySelector(".access-tabs");
     this.accessPanels = [...root.querySelectorAll("[data-access-panel]")];
     this.accessTab = "user";
@@ -52,7 +50,7 @@ export class AdministrationView {
   }
   setLoginStatus(message, state = "", status = this.loginStatus) { status.textContent = message; status.dataset.state = state; }
   selectAccessTab(name) {
-    if (!["user", "guest", "admin"].includes(name)) name = "user";
+    if (!["user", "guest"].includes(name)) name = "user";
     this.accessTab = name;
     this.accessTabs?.querySelectorAll("[data-access-tab]").forEach((tab) => {
       const active = tab.dataset.accessTab === name;

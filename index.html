@@ -12,8 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="./assets/css/styles.css?v=20261123-6" />
-    <link rel="stylesheet" href="./assets/css/admin.css?v=20261125-2" />
-    <link rel="stylesheet" href="./assets/css/responsive.css?v=20261210-2" />
+    <link rel="stylesheet" href="./assets/css/admin.css?v=20261210-4" />
+    <link rel="stylesheet" href="./assets/css/responsive.css?v=20261210-3" />
     <link rel="stylesheet" href="./assets/css/vision-integration.css?v=20261210-1" />
   </head>
   <body>
@@ -233,16 +233,15 @@
                 <div><p class="eyebrow">ACCESO A CONTROL IOT</p><h1 id="admin-title">Acceso a Control IoT</h1></div>
                 <span class="heading-sticker sticker-blue" aria-hidden="true">⚙</span>
               </header>
-              <p class="section-hint">Selecciona Usuario, Modo invitado o Administrador.</p>
+              <p class="section-hint">Inicia sesión como Usuario o entra en Modo invitado.</p>
 
                 <section class="admin-login-card" id="admin-login-panel" aria-label="Acceso a Control IoT">
                   <div class="access-tabs" role="tablist" aria-label="Tipo de acceso">
-                    <button type="button" role="tab" id="access-tab-user" aria-controls="access-panel-user" aria-selected="true" data-access-tab="user">Usuario normal</button>
-                    <button type="button" role="tab" id="access-tab-admin" aria-controls="access-panel-admin" aria-selected="false" data-access-tab="admin">Administrador</button>
+                    <button type="button" role="tab" id="access-tab-user" aria-controls="access-panel-user" aria-selected="true" data-access-tab="user">Usuario</button>
                     <button type="button" role="tab" id="access-tab-guest" aria-controls="access-panel-guest" aria-selected="false" data-access-tab="guest">Invitado</button>
                   </div>
                   <section id="access-panel-user" class="access-panel" role="tabpanel" aria-labelledby="access-tab-user" data-access-panel="user">
-                    <div class="admin-login-intro"><span class="admin-card-icon" aria-hidden="true">♙</span><div><h2 id="admin-login-title">Iniciar sesión</h2><p>Accede a tu cuenta de usuario y a tu carrito simulado.</p></div></div>
+                    <div class="admin-login-intro"><span class="admin-card-icon" aria-hidden="true">♙</span><div><h2 id="admin-login-title">Iniciar sesión</h2><p>Ingresa tus credenciales; la plataforma abrirá la pantalla que corresponde al rol asignado a tu cuenta.</p></div></div>
                     <div id="user-login-slot">
                       <form id="admin-login-form" class="admin-login-form" autocomplete="on">
                         <div class="admin-field"><label for="admin-email">Correo electrónico</label><input id="admin-email" name="correo" type="email" class="form-control" autocomplete="username" required maxlength="254" /></div>
@@ -272,16 +271,6 @@
                       </details>
                       <p id="guest-access-status" class="admin-feedback" role="status" aria-live="polite">Consultando unidades de exhibición…</p>
                     </section>
-                  </section>
-                  <section id="access-panel-admin" class="access-panel" role="tabpanel" aria-labelledby="access-tab-admin" data-access-panel="admin" hidden>
-                    <div class="admin-login-intro"><span class="admin-card-icon" aria-hidden="true">⚙</span><div><h2>Acceso de administrador</h2><p>Usa la cuenta con rol de administrador registrada en la API.</p></div></div>
-                    <form id="admin-account-login-form" class="admin-login-form" autocomplete="on">
-                      <div class="admin-field"><label for="admin-account-email">Correo electrónico</label><input id="admin-account-email" name="correo" type="email" class="form-control" autocomplete="username" required maxlength="254" /></div>
-                      <div class="admin-field"><label for="admin-account-password">Contraseña</label><input id="admin-account-password" name="password" type="password" class="form-control" autocomplete="current-password" required minlength="1" maxlength="128" /></div>
-                      <button class="admin-primary-button" type="submit">Entrar a Administración</button>
-                      <div class="google-login-option" hidden><span>o continúa con</span><div id="google-login-button-admin" hidden></div></div>
-                    </form>
-                    <p id="admin-account-login-status" class="admin-feedback" role="status" aria-live="polite">Inicia sesión para abrir el panel de administración.</p>
                   </section>
               </section>
 
@@ -355,6 +344,6 @@
         <p>Desarrollado por <strong>Ingrid Alison Porras Lugo</strong> · 2026</p>
       </footer>
     </div>
-    <script type="module" src="./assets/js/main.js?v=20261210-2"></script>
+    <script type="module" src="./assets/js/main.js?v=20261210-3"></script>
   </body>
 </html>
