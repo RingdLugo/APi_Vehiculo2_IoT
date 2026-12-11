@@ -29,8 +29,20 @@
   grid-area: vision !important;
 }
 
+#control-navigation [hidden] { display: none !important; }
+
 .page-shell.admin-session .control-sidebar {
   grid-template-areas: "admin control monitoring demo vision" !important;
+}
+
+.page-shell .control-sidebar {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-areas: none !important;
+}
+.page-shell .control-sidebar > [data-view-target] { grid-area: auto !important; }
+.page-shell.admin-session .control-sidebar {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: none !important;
 }
 
 @media (max-width: 900px) {
@@ -50,4 +62,8 @@
   .page-shell.admin-session .control-sidebar {
     grid-template-areas: "admin control" "monitoring demo" "vision vision" !important;
   }
+  .page-shell .control-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-areas: none !important; }
+  .page-shell.admin-session .control-sidebar { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: none !important; }
 }
+
+.control-demo-launch { min-height: 38px; padding: .45rem .8rem; white-space: nowrap; }

@@ -103,8 +103,16 @@ window.addEventListener("message", async (event) => {
   const oldVehicleId = Number($("#vehicle-id").value) || 0;
   const contextChanged = api.token !== token || oldVehicleId !== nextVehicleId;
   const nextActive = event.data.active === true;
+  const selectRequestedPanel = () => {
+    const requested = ["sensors", "camera", "voice"].includes(event.data.panel) ? event.data.panel : null;
+    const tab = requested && document.querySelector(`.view-tab[data-panel="${requested}"]`);
+    if (nextActive && tab && !tab.classList.contains("is-active")) tab.click();
+  };
 
-  if (!contextChanged && embeddedContextActive === nextActive) return;
+  if (!contextChanged && embeddedContextActive === nextActive) {
+    selectRequestedPanel();
+    return;
+  }
   embeddedContextActive = nextActive;
   if (!nextActive) {
     await stopJoystick("Saliste de la sección Visión");
@@ -114,7 +122,10 @@ window.addEventListener("message", async (event) => {
     if (camera.active || tracker) await stopCamera();
     if (sensors.active) await stopSensors("Saliste de la sección Visión");
   }
-  if (!contextChanged) return;
+  if (!contextChanged) {
+    selectRequestedPanel();
+    return;
+  }
   await stopJoystick("Cambio de sesión o vehículo principal");
   await cameraController.stop("Cambio de sesión o vehículo principal");
   await sensorController.stop("Cambio de sesión o vehículo principal");
@@ -146,6 +157,7 @@ window.addEventListener("message", async (event) => {
   }
   syncVoiceContext();
   updateSafety(token ? "La sesión y la unidad provienen de Control." : "Inicia sesión en Control para habilitar el envío.");
+  selectRequestedPanel();
 });
 
 $("#voice-frame").addEventListener("load", () => {

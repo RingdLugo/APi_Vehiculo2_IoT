@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="./assets/css/styles.css?v=20261123-6" />
     <link rel="stylesheet" href="./assets/css/admin.css?v=20261210-4" />
     <link rel="stylesheet" href="./assets/css/responsive.css?v=20261210-3" />
-    <link rel="stylesheet" href="./assets/css/vision-integration.css?v=20261210-1" />
+    <link rel="stylesheet" href="./assets/css/vision-integration.css?v=20261210-3" />
   </head>
   <body>
     <div class="page-shell">
@@ -39,9 +39,9 @@
         <div class="workspace-grid">
           <nav class="control-sidebar" id="control-navigation" aria-label="Menú de Control IoT">
             <button class="sidebar-link is-current" type="button" data-view-target="control" aria-current="page"><span class="nav-icon" aria-hidden="true">⌖</span><span class="nav-label">CONTROL</span></button>
-            <button class="sidebar-link" type="button" data-view-target="monitoring"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">MONITOREO</span></button>
-            <button class="sidebar-link" type="button" data-view-target="demo"><span class="nav-icon" aria-hidden="true">☷</span><span class="nav-label">DEMO</span></button>
-            <button class="sidebar-link" type="button" data-view-target="vision" hidden><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">VISIÓN IoT</span></button>
+            <button class="sidebar-link" type="button" data-view-target="sensors" hidden><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">SENSORES</span></button>
+            <button class="sidebar-link" type="button" data-view-target="camera" hidden><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">CÁMARA</span></button>
+            <button class="sidebar-link" type="button" data-view-target="voice" hidden><span class="nav-icon" aria-hidden="true">♫</span><span class="nav-label">VOZ IA</span></button>
             <button class="sidebar-link" type="button" data-view-target="admin"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">ADMINISTRACIÓN</span></button>
           </nav>
 
@@ -49,6 +49,7 @@
             <section class="control-view" id="control-view" aria-labelledby="control-title">
               <div class="section-heading controller-heading">
                 <div><p class="eyebrow">CONTROL EN TIEMPO REAL</p><h1 id="control-title">Mando del vehículo</h1></div>
+                <button id="control-demo-open" class="admin-secondary-button control-demo-launch" type="button">DEMO · Ejecutar y editar</button>
                 <span class="heading-sticker" aria-hidden="true">♡</span>
               </div>
 
@@ -333,7 +334,7 @@
               </section>
             </section>
 
-            <section class="vision-view" id="vision-view" aria-label="Sensores, cámara, mapa, eventos, voz IA y gemelo digital" hidden>
+            <section class="vision-view" id="vision-view" aria-label="Sensores, mapa, cámara y voz IA" hidden>
               <iframe id="vision-app-frame" title="Actividades de Visión IoT, prácticas 5.1 a 5.4" src="./vision/index.html?embed=1" allow="camera; microphone; accelerometer; gyroscope; magnetometer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </section>
           </div>
@@ -344,6 +345,6 @@
         <p>Desarrollado por <strong>Ingrid Alison Porras Lugo</strong> · 2026</p>
       </footer>
     </div>
-    <script type="module" src="./assets/js/main.js?v=20261210-3"></script>
+    <script type="module" src="./assets/js/main.js?v=20261210-6"></script>
   </body>
 </html>

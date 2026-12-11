@@ -19,6 +19,7 @@ export class ControlApplication {
     this.httpClient = new HttpClient();
     this.api = new VehicleApi(this.httpClient); this.view = new ControlView(); this.demoView = new DemoView();
     this.vehicleId = APP_CONFIG.vehicleId;
+    this.currentVisionPanel = "sensors";
     this.statusView = new StatusView(); this.bubbleEffects = new BubbleEffects(); this.vehicleSocket = new VehicleSocket();
     this.monitoringView = new MonitoringView();
     this.monitor = new MonitorSynchronizer({ api: this.api, view: this.monitoringView, vehicleId: this.vehicleId });
@@ -63,6 +64,7 @@ export class ControlApplication {
       token,
       vehicleId: Number(this.vehicleId) || 0,
       active: this.currentView === "vision",
+      panel: this.currentVisionPanel,
       account: this.currentIdentity?.type === "account"
         ? (this.currentIdentity.principal.nombre || this.currentIdentity.principal.correo || "Cuenta")
         : "Sin sesión",
@@ -77,12 +79,13 @@ export class ControlApplication {
     this.$(".page-shell")?.classList.toggle("admin-session", Boolean(isAdmin));
     const visibility = {
       // El rol Administrador se limita al alcance comercial de la práctica 4.3.
-      // El comprador conserva Control, Monitoreo, DEMO y Visión; el invitado,
-      // únicamente el control temporal y la DEMO autorizada.
+      // El comprador ve sus módulos integrados; el invitado solo el control temporal.
       control: !isAdmin && (authenticated || guest),
-      monitoring: !isAdmin && authenticated,
-      demo: !isAdmin && (authenticated || guest),
-      vision: !isAdmin && authenticated,
+      monitoring: false,
+      demo: false,
+      sensors: !isAdmin && authenticated,
+      camera: !isAdmin && authenticated,
+      voice: !isAdmin && authenticated,
       admin: !guest,
     };
     for (const button of this.controlNavigation.querySelectorAll("[data-view-target]")) {
@@ -90,7 +93,9 @@ export class ControlApplication {
       const label = button.querySelector(".nav-label");
       const text = target === "admin"
         ? (isAdmin ? "ADMINISTRACIÓN" : authenticated ? "MIS VEHÍCULOS" : "INICIAR SESIÓN")
-        : target.toUpperCase();
+        : target === "sensors" ? "SENSORES"
+          : target === "camera" ? "CÁMARA"
+            : target === "voice" ? "VOZ IA" : target.toUpperCase();
       if (label) label.textContent = text;
       button.setAttribute("aria-label", text);
       button.hidden = !visibility[target];
@@ -99,7 +104,7 @@ export class ControlApplication {
     }
     const navOrder = isAdmin
       ? ["admin"]
-      : ["control", "monitoring", "demo", "vision", "admin"];
+      : ["control", "sensors", "camera", "voice", "admin"];
     const navButtons = new Map([...this.controlNavigation.querySelectorAll("[data-view-target]")]
       .map((button) => [button.dataset.viewTarget, button]));
     for (const target of navOrder) {
@@ -108,7 +113,7 @@ export class ControlApplication {
     }
     if (!identity) this.navigateView?.("admin");
     else if (isAdmin) this.navigateView?.("admin");
-    else if (guest && ["admin", "monitoring"].includes(this.currentView)) this.navigateView?.("control");
+    else if (guest && ["admin", "monitoring", "vision"].includes(this.currentView)) this.navigateView?.("control");
     this.$("#demo-quick").hidden = false;
     this.syncVisionContext();
     const guestExit = this.$("#public-session-exit");
@@ -941,6 +946,11 @@ export class ControlApplication {
     this.drawStatuses();
     const setActiveView = (view) => {
       const previousView = this.currentView;
+      const requestedView = view;
+      if (["sensors", "camera", "voice"].includes(view)) {
+        this.currentVisionPanel = view;
+        view = "vision";
+      }
       const hasSession = this.api.hasControlSession();
       const identity = this.currentIdentity;
       const isAdmin = identity?.type === "account" && identity.principal.roles.includes("ADMINISTRADOR");
@@ -972,7 +982,9 @@ export class ControlApplication {
       visionView.hidden = !showVision;
       this.currentView = view;
       this.controlNavigation.querySelectorAll("[data-view-target]").forEach((button) => {
-        const active = button.dataset.viewTarget === view;
+        const activeTarget = ["demo", "control"].includes(view) ? "control"
+          : view === "vision" ? this.currentVisionPanel : view;
+        const active = button.dataset.viewTarget === activeTarget;
         button.classList.toggle("is-current", active);
         if (active) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
@@ -989,7 +1001,7 @@ export class ControlApplication {
         void this.administration.loadVehicles();
       }
       this.syncVisionContext();
-      try { sessionStorage.setItem("control-iot:active-view", view); } catch { /* navegación sin persistencia */ }
+      try { sessionStorage.setItem("control-iot:active-view", requestedView === "vision" ? this.currentVisionPanel : view); } catch { /* navegación sin persistencia */ }
     };
     this.navigateView = setActiveView;
     this.administration.start();
@@ -999,13 +1011,15 @@ export class ControlApplication {
     for (const button of this.controlNavigation.querySelectorAll("[data-view-target]")) {
       const target = button.dataset.viewTarget;
       const hidden = (!guestMode && !accountMode && target !== "admin")
-        || (guestMode && ["monitoring", "admin", "vision"].includes(target));
+        || (guestMode && ["monitoring", "admin", "vision", "sensors", "camera", "voice"].includes(target))
+        || ["monitoring", "demo"].includes(target)
+        || (!guestMode && !accountMode && ["sensors", "camera", "voice"].includes(target));
       button.hidden = hidden;
       if (button.hidden) button.setAttribute("aria-hidden", "true");
       else button.removeAttribute("aria-hidden");
     }
     const monitorLink = this.controlNavigation.querySelector('[data-view-target="monitoring"]');
-    if (guestMode && monitorLink) { monitorLink.hidden = true; monitorLink.setAttribute("aria-hidden", "true"); }
+    if (monitorLink) monitorLink.hidden = true;
     const adminMenuLink = this.controlNavigation.querySelector('[data-view-target="admin"]');
     if (guestMode && adminMenuLink) { adminMenuLink.hidden = true; adminMenuLink.setAttribute("aria-hidden", "true"); }
     const adminLink = this.controlNavigation.querySelector('[data-view-target="admin"]');
@@ -1014,13 +1028,16 @@ export class ControlApplication {
     let initialView = this.api.hasControlSession() ? "control" : "admin";
     try {
       const savedView = sessionStorage.getItem("control-iot:active-view");
-      if (["control", "monitoring", "demo", "vision", "admin"].includes(savedView)
+      if (["control", "monitoring", "demo", "vision", "sensors", "camera", "voice", "admin"].includes(savedView)
         && this.api.hasControlSession()
-        && !(guestMode && savedView === "monitoring")) initialView = savedView;
+        && !(guestMode && ["monitoring", "sensors", "camera", "voice"].includes(savedView))) {
+        initialView = savedView === "monitoring" ? "control" : savedView === "vision" ? "sensors" : savedView;
+      }
     } catch { /* usa Control como vista inicial */ }
     setActiveView(initialView);
 
     this.$("#demo-quick").addEventListener("click", () => setActiveView("demo"));
+    this.$("#control-demo-open")?.addEventListener("click", () => setActiveView("demo"));
     this.installSimulationSettingsForm();
     this.installSimulatedSettingsNavigation();
     this.$("#monitor-refresh").addEventListener("click", () => { void this.monitor.resynchronize(); });
