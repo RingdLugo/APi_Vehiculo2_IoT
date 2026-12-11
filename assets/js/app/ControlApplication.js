@@ -142,6 +142,17 @@ export class ControlApplication {
 
   showAction(message, status = "idle") {
     this.view.showAction(message, status);
+    const log = this.$("#control-activity-log");
+    if (log && message) {
+      const row = document.createElement("li");
+      const time = document.createElement("time");
+      const text = document.createElement("span");
+      time.dateTime = new Date().toISOString();
+      time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date());
+      text.textContent = `[${String(status).toUpperCase()}] ${message}`;
+      row.append(time, text); log.prepend(row);
+      while (log.children.length > 30) log.lastElementChild.remove();
+    }
   }
 
   socketCredentials() {
@@ -1006,6 +1017,12 @@ export class ControlApplication {
     this.navigateView = setActiveView;
     this.administration.start();
     this.$("#vision-app-frame")?.addEventListener("load", () => this.syncVisionContext());
+    window.addEventListener("message", (event) => {
+      const frame = this.$("#vision-app-frame");
+      if (event.origin !== location.origin || event.source !== frame?.contentWindow
+        || event.data?.type !== "vision-height" || !Number.isFinite(event.data.height)) return;
+      frame.style.height = `${Math.max(240, Math.ceil(event.data.height))}px`;
+    });
     const guestMode = this.api.hasGuestSession();
     const accountMode = this.api.hasAccountSession();
     for (const button of this.controlNavigation.querySelectorAll("[data-view-target]")) {
@@ -1041,6 +1058,7 @@ export class ControlApplication {
     this.installSimulationSettingsForm();
     this.installSimulatedSettingsNavigation();
     this.$("#monitor-refresh").addEventListener("click", () => { void this.monitor.resynchronize(); });
+    this.$("#control-activity-clear")?.addEventListener("click", () => this.$("#control-activity-log")?.replaceChildren());
     this.placeStopButton();
 
     this.menuToggle.addEventListener("click", () => {

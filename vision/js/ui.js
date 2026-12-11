@@ -2,11 +2,20 @@
 export const $ = (selector) => document.querySelector(selector);
 
 export function log(text, kind = "info") {
-  const row = document.createElement("li"); const time = document.createElement("time"); const body = document.createElement("span");
-  time.dateTime = new Date().toISOString();
-  time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date());
-  body.textContent = `[${kind.toUpperCase()}] ${text}`; row.append(time, body); $("#event-log").prepend(row);
-  while ($("#event-log").children.length > 5) $("#event-log").lastElementChild.remove();
+  const createRow = () => {
+    const row = document.createElement("li"); const time = document.createElement("time"); const body = document.createElement("span");
+    time.dateTime = new Date().toISOString();
+    time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date());
+    body.textContent = `[${kind.toUpperCase()}] ${text}`; row.append(time, body); return row;
+  };
+  const section = $(".app-panel.is-active")?.id;
+  const activityId = ({ "panel-sensors": "sensor-activity-log", "panel-camera": "camera-activity-log", "panel-control": "control-activity-log", "panel-voice": "voice-activity-log", "panel-mapping": "sensor-activity-log" })[section];
+  const activity = activityId && document.getElementById(activityId);
+  const general = $("#event-log");
+  for (const list of new Set([activity, general].filter(Boolean))) {
+    list.prepend(createRow());
+    while (list.children.length > 30) list.lastElementChild.remove();
+  }
 }
 
 export function service(name, state, text) {

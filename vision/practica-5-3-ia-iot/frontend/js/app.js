@@ -5,7 +5,7 @@ import { ApiClient } from "./api-client.js";
 import { VoiceCommandController } from "./command-controller.js?v=3";
 import { ContinuousSpeechListener } from "./continuous-listener.js";
 import { WsClient } from "./ws-client.js";
-import { $, log, service } from "./ui.js";
+import { $, log, service } from "./ui.js?v=2";
 
 const api = new ApiClient(); const ai = new AiClient(); const ws = new WsClient();
 const continuousListener = new ContinuousSpeechListener({ language: "es-MX" });

@@ -344,6 +344,32 @@ select option{background:#fff;color:#34294b}
 @media(max-width:640px){.view-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.view-tab{font-size:.58rem;padding:.5rem .12rem}}
 @media(min-width:901px){.workspace:has(#panel-voice:not([hidden])){overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}.app-panel.voice-panel#panel-voice{height:auto;min-height:100%;overflow:visible;padding:0}}
 
+/* El modo integrado usa el menú exterior y deja crecer cada vista en cualquier pantalla. */
+.embed-mode, .embed-mode body { width:100%; height:auto!important; min-height:0!important; overflow:visible!important; }
+.embed-mode .app-shell { width:100%; max-width:none; height:auto!important; min-height:0!important; margin:0; overflow:visible!important; grid-template-rows:auto auto; }
+.embed-mode .view-tabs { display:none!important; }
+.embed-mode .workspace { min-height:0!important; height:auto!important; overflow:visible!important; }
+.embed-mode .app-panel[hidden] { display:none!important; }
+.embed-mode .app-panel:not([hidden]) { height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+.embed-mode .sensor-panel:not([hidden]), .embed-mode .camera-panel:not([hidden]),
+.embed-mode .control-panel:not([hidden]), .embed-mode .voice-panel:not([hidden]),
+.embed-mode .mapping-panel:not([hidden]) { display:grid!important; align-content:start!important; }
+.embed-mode .voice-panel:not([hidden]) { grid-template-rows:auto auto; }
+.embed-mode #voice-frame { width:100%; min-height:0!important; max-width:100%; }
+.embed-mode .activity-box { min-width:0; max-width:100%; }
+@media(max-width:900px){.embed-mode .app-shell{grid-template-rows:auto auto}.embed-mode .sensor-visual-body{grid-template-columns:minmax(0,1fr)}.embed-mode .attitude-dial{max-width:min(52vw,13rem)}}
+@media(max-width:640px){.embed-mode .sensor-panel,.embed-mode .camera-panel,.embed-mode .control-panel{padding:.45rem}.embed-mode .camera-panel{grid-template-columns:minmax(0,1fr)}.embed-mode .event-log li{grid-template-columns:minmax(3.3rem,auto) minmax(0,1fr)}}
+@media(orientation:landscape) and (max-height:520px){.embed-mode .camera-stage{max-height:56vh}.embed-mode .sensor-stage{min-height:12rem}}
+.activity-box{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4rem;min-width:0;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel)}
+.activity-box summary{grid-column:1/-1;cursor:pointer;color:var(--blue);font-size:.78rem;font-weight:800;line-height:1.3}
+.activity-box .event-log{grid-column:1/-1;min-width:0;margin:0;padding:0;list-style:none}
+.activity-box .event-log li{display:grid;grid-template-columns:minmax(4rem,auto) minmax(0,1fr);gap:.5rem;padding:.35rem .45rem;border-top:1px solid var(--line);font-size:.72rem;line-height:1.35;overflow-wrap:anywhere}
+.activity-box .event-log time{color:var(--muted);white-space:nowrap}
+.activity-box .activity-clear{grid-row:1;grid-column:2;min-height:2rem;padding:.25rem .6rem;font-size:.7rem}
+.sensor-map-open{justify-self:start;max-width:100%;white-space:normal;text-align:left}
+@media(max-width:520px){.activity-box{padding:.4rem}.activity-box summary{font-size:.7rem}.activity-box .event-log li{grid-template-columns:minmax(0,1fr);gap:.15rem;font-size:.68rem}.activity-box .event-log time{font-size:.62rem}}
+@media(orientation:landscape) and (max-height:520px){.embed-mode .sensor-stage{min-height:10rem}}
+
 /* Gemelo digital y joystick manual dentro de la misma SPA de control. */
 .control-panel .camera-controls{grid-template-columns:minmax(13rem,.78fr) minmax(22rem,1.45fr) minmax(16rem,.95fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(.45rem,.8vw,.85rem)}
 .control-panel .safety-panel{grid-column:1;grid-row:1;overflow:auto}

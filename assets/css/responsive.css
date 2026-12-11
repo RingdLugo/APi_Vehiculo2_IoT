@@ -1174,3 +1174,36 @@ body { height: 100dvh !important; }
   grid-template-columns: minmax(0, 1fr) !important;
   grid-template-areas: "admin" !important;
 }
+
+/* Contenido desplazable: ningún módulo queda recortado por el alto del viewport. */
+html, body, .page-shell, .app-main, .workspace-grid, .workspace-content,
+.control-view:not([hidden]), .demo-view:not([hidden]), .monitor-view:not([hidden]),
+.admin-view:not([hidden]), .vision-view:not([hidden]) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+html, body, .page-shell { min-height: 100dvh !important; }
+.workspace-grid { grid-template-rows: auto minmax(0, 1fr) !important; }
+.control-view:not([hidden]), .demo-view:not([hidden]), .monitor-view:not([hidden]),
+.admin-view:not([hidden]) { align-content: start !important; }
+.controller-console, .controller-main, .demo-box, .demo-tab-panels,
+.monitor-history, .admin-dashboard, .admin-tab-panel { min-height: 0 !important; overflow: visible !important; }
+.monitor-history table, .admin-table-scroll { max-width: 100%; overflow-x: auto !important; }
+.sidebar-link, button, input, select, textarea { min-width: 0; max-width: 100%; }
+img, video, canvas, iframe { max-width: 100%; }
+pre, code, td, th, p, label, strong { overflow-wrap: anywhere; }
+.control-activity-box { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .4rem; padding: .55rem .7rem; border: 1px solid var(--line,#e5d9f3); border-radius: .75rem; background: var(--panel,#fff); }
+.control-activity-box summary { grid-column: 1/-1; cursor: pointer; color: var(--accent-primary,#527fb9); font-size: .8rem; font-weight: 800; }
+.control-activity-box > button { grid-column: 2; grid-row: 1; }
+.control-activity-box ol { grid-column: 1/-1; display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.control-activity-box li { display: grid; grid-template-columns: minmax(4rem,auto) minmax(0,1fr); gap: .5rem; padding: .35rem; border-top: 1px solid var(--line,#e5d9f3); font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
+.control-activity-box time { color: var(--text-muted,#756b89); white-space: nowrap; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar, .connection-strip, .control-sidebar { flex-shrink: 0; }
+  .joystick-wrap { width: min(100%, 24vw, 34vh) !important; }
+  .controller-main { grid-template-rows: auto auto auto !important; }
+}

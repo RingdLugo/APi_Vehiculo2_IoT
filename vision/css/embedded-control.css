@@ -1,20 +1,21 @@
 html.embed-mode,
 html.embed-mode body {
   width: 100%;
-  height: 100%;
+  height: auto !important;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible !important;
 }
 
 html.embed-mode .app-shell {
   width: 100%;
-  height: 100dvh;
+  height: auto !important;
   min-height: 0;
   max-width: none;
   margin: 0;
   padding: .35rem;
   gap: .4rem;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  overflow: visible !important;
 }
 
 html.embed-mode .topbar,
@@ -24,31 +25,43 @@ html.embed-mode .app-footer {
 }
 
 html.embed-mode .view-tabs {
-  position: relative;
-  top: auto;
-  min-height: 2.5rem;
+  display: none !important;
 }
 
 html.embed-mode .workspace {
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  height: auto !important;
+  overflow: visible !important;
 }
 
 html.embed-mode .app-panel {
-  min-height: 100%;
+  min-height: 0;
+  height: auto !important;
+  overflow: visible !important;
 }
+
+html.embed-mode .app-panel[hidden] { display: none !important; }
+html.embed-mode .sensor-panel:not([hidden]),
+html.embed-mode .camera-panel:not([hidden]),
+html.embed-mode .control-panel:not([hidden]),
+html.embed-mode .voice-panel:not([hidden]),
+html.embed-mode .mapping-panel:not([hidden]) {
+  display: grid !important;
+  align-content: start;
+}
+
+html.embed-mode .app-footer { display: none !important; }
 
 @media (max-width: 900px) {
   html.embed-mode .app-shell {
     height: auto;
-    min-height: 100dvh;
-    grid-template-rows: auto minmax(75dvh, 1fr);
+    min-height: 0;
+    grid-template-rows: auto auto;
   }
 
   html.embed-mode .workspace {
-    min-height: 75dvh;
+    min-height: 0;
     overflow: visible;
   }
 }

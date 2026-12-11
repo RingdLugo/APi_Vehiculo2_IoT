@@ -25,7 +25,7 @@ import { updateSensorVisualizer } from "./sensor-visualizer.js?v=3";
 import { WsClient } from "./ws-client.js?v=4";
 import { CommandController } from "./command-controller.js?v=5";
 import { createExcavatorTwin } from "./excavator-twin.js?v=1";
-import { $, log, service, bindTabs, checkBrowser } from "./ui.js?v=3";
+import { $, log, service, bindTabs, checkBrowser } from "./ui.js?v=4";
 
 const api = new ApiClient();
 const ws = new WsClient();
@@ -175,6 +175,18 @@ window.addEventListener("message", (event) => {
     if (voiceArmed && activeController().armed) void activeController().stop("Cambio a control por voz");
     if (voiceArmed && joystickArmed) void stopJoystick("Cambio a control por voz");
     updateSafety(event.data.message ?? "");
+  }
+  if (event.data?.type === "voice-activity" && typeof event.data.message === "string") {
+    const list = $("#voice-activity-log");
+    if (list) {
+      const row = document.createElement("li"); const time = document.createElement("time"); const text = document.createElement("span");
+      const timestamp = Number(event.data.timestamp) || Date.now();
+      time.dateTime = new Date(timestamp).toISOString();
+      time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date(timestamp));
+      text.textContent = `[${String(event.data.kind || "info").toUpperCase()}] ${event.data.message}`;
+      row.append(time, text); list.prepend(row);
+      while (list.children.length > 30) list.lastElementChild.remove();
+    }
   }
 });
 
@@ -956,6 +968,14 @@ bindTabs((panel) => {
   if (panel === "camera" && activeSource !== "camera") void switchActiveSource("camera");
 });
 
+document.querySelectorAll("[data-open-panel]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelector(`.view-tab[data-panel="${button.dataset.openPanel}"]`)?.click();
+}));
+document.querySelectorAll("[data-clear-activity]").forEach((button) => button.addEventListener("click", () => {
+  const target = button.dataset.clearActivity === "sensors" ? "sensor" : button.dataset.clearActivity;
+  document.getElementById(`${target}-activity-log`)?.replaceChildren();
+}));
+
 $("#sensors-start").addEventListener("click", startSensors);
 $("#sensors-stop").addEventListener("click", () => void stopSensors("Sensores detenidos por el usuario"));
 $("#sensors-calibrate").addEventListener("click", () => {
@@ -1104,6 +1124,23 @@ $("#vehicle-id").addEventListener("change", async () => {
 });
 
 $("#clear-log").addEventListener("click", () => $("#event-log").replaceChildren());
+
+if (embeddedControl && window.parent !== window) {
+  let frameResizeQueued = false;
+  const reportFrameHeight = () => {
+    if (frameResizeQueued) return;
+    frameResizeQueued = true;
+    requestAnimationFrame(() => {
+      frameResizeQueued = false;
+      const height = Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+      parent.postMessage({ type: "vision-height", height }, location.origin);
+    });
+  };
+  new ResizeObserver(reportFrameHeight).observe(document.documentElement);
+  window.addEventListener("load", reportFrameHeight);
+  window.addEventListener("resize", reportFrameHeight);
+  reportFrameHeight();
+}
 
 function handleControllerState(sourceName, event) {
   if (sourceName !== activeSource && !["disarmed", "stop-accepted", "error"].includes(event.detail.state)) return;

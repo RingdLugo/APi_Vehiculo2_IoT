@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="./css/styles.css?v=25" />
-    <link rel="stylesheet" href="./css/embedded-control.css?v=1" />
+    <link rel="stylesheet" href="./css/styles.css?v=27" />
+    <link rel="stylesheet" href="./css/embedded-control.css?v=2" />
     <script>if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed-mode");</script>
-    <script type="module" src="./js/app.js?v=50"></script>
+    <script type="module" src="./js/app.js?v=52"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -49,6 +49,7 @@
 
       <main class="workspace">
         <section class="app-panel sensor-panel is-active" id="panel-sensors" role="tabpanel" aria-labelledby="tab-sensors">
+          <button class="button button-secondary sensor-map-open" type="button" data-open-panel="mapping">Editar movimientos en el mapa</button>
           <div id="sensor-stage" class="sensor-stage" data-motion-state="offline">
             <div class="stage-badges">
               <span id="sensor-mode-badge">LOCAL · DESARMADO</span>
@@ -151,6 +152,7 @@
             </section>
           </aside>
           <p id="sensor-support" class="browser-support" role="status" aria-live="polite">Comprobando sensores de movimiento del navegador…</p>
+          <details class="activity-box"><summary>Registro de actividad · Sensores</summary><button class="button button-secondary activity-clear" type="button" data-clear-activity="sensors">Limpiar</button><ol class="event-log" id="sensor-activity-log" aria-live="polite"></ol></details>
         </section>
 
         <section class="app-panel camera-panel" id="panel-camera" role="tabpanel" aria-labelledby="tab-camera" hidden>
@@ -186,6 +188,7 @@
             <tr><th>ENCENDER_LED</th><td>Meñique derecho · estado_salida true / puño derecho · false</td><td>Encender / apagar LED</td></tr>
           </tbody></table></div></section><details class="measurement-details"><summary>Coordenadas x, y, z, ángulos y proporción de pinza</summary><p id="hand-measurements">Activa la cámara para observar x, y, z y medidas.</p></details><a class="reference-link" href="https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Web" target="_blank" rel="noreferrer">Referencia oficial de MediaPipe</a></aside>
           <p id="browser-support" class="browser-support" role="status" aria-live="polite">Comprobando navegador y permisos de cámara…</p>
+          <details class="activity-box"><summary>Registro de actividad · Cámara</summary><button class="button button-secondary activity-clear" type="button" data-clear-activity="camera">Limpiar</button><ol class="event-log" id="camera-activity-log" aria-live="polite"></ol></details>
         </section>
 
         <section class="app-panel control-panel" id="panel-control" role="tabpanel" aria-labelledby="tab-control" hidden>
@@ -231,6 +234,7 @@
               <article><span>ACEPTACIÓN HTTP</span><strong id="request-status" role="status" aria-live="polite">Sin solicitudes</strong></article>
               <article><span>ÚLTIMO EVENTO WSS</span><strong id="event-status" role="status" aria-live="polite">Sin eventos</strong></article>
             </div>
+            <details class="activity-box"><summary>Registro de actividad · Control y gemelo</summary><button class="button button-secondary activity-clear" type="button" data-clear-activity="control">Limpiar</button><ol class="event-log" id="control-activity-log" aria-live="polite"></ol></details>
           </div>
         </section>
 
@@ -251,6 +255,7 @@
 
         <section class="app-panel voice-panel" id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
           <iframe id="voice-frame" title="Control por voz con inteligencia artificial" src="./practica-5-3-ia-iot/frontend/?embed=1&layout=compact-3col-v2" allow="microphone" loading="lazy"></iframe>
+          <details class="activity-box"><summary>Registro de actividad · Voz IA</summary><button class="button button-secondary activity-clear" type="button" data-clear-activity="voice">Limpiar</button><ol class="event-log" id="voice-activity-log" aria-live="polite"></ol></details>
         </section>
       </main>
 
