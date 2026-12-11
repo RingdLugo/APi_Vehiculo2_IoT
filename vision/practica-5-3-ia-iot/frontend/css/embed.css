@@ -210,3 +210,15 @@ html.embed-mode .shell {
 html.embed-mode .voice-panel,
 html.embed-mode .proposal-panel,
 html.embed-mode .log-panel { height: auto; min-height: 0; overflow: visible; }
+
+@media (min-width: 901px) {
+  html.embed-mode .work-grid { align-items: stretch; }
+  html.embed-mode .proposal-panel,
+  html.embed-mode .log-panel {
+    height: 100%;
+    min-height: 100%;
+    align-self: stretch;
+  }
+  html.embed-mode .log-panel { display: flex; flex-direction: column; }
+  html.embed-mode .log-panel #event-log { flex: 1 1 auto; min-height: 0; }
+}
