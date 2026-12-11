@@ -1,18 +1,18 @@
 # Práctica 5.3 · Pestaña Voz IA dentro de Visión
 
-Módulo de voz dentro de la pestaña **Voz IA** de Visión. Comparte la sesión, unidad, catálogo REST y WSS de la página principal. El botón **Grabar** inicia una escucha continua: di “Ali” antes de cada instrucción, y una vez armado el envío, cada orden válida se envía individualmente mientras la escucha continúa. Si una transcripción contiene varias frases que empiezan con “Ali”, se separan y procesan en orden; nunca se envía el catálogo ni una lista de movimientos en un solo comando. Di “Ali, detener” o pulsa **DETENER** para parar. El hardware físico debe permanecer desconectado.
+Módulo de voz dentro de la pestaña **Voz IA** de Visión. Comparte la sesión, unidad, catálogo REST y WSS de la página principal. El botón **Grabar** inicia una escucha continua: di “Ali” antes de cada instrucción, y una vez armado el envío, cada orden válida se envía individualmente mientras la escucha continúa. Si una transcripción contiene varias frases que empiezan con “Ali”, se separan y procesan en orden; nunca se envía el catálogo ni una lista de movimientos en un solo comando. Di “Ali, detener” o pulsa **DETENER** para parar. Antes de armar, confirma que el carrito está listo y despejado.
 
 ## Flujo y contratos conocidos
 
 - Inicio de sesión del usuario: `POST https://iotalis.duckdns.org/auth/token` con `{ "correo": "…", "password": "…" }`; la sesión se mantiene solo en memoria.
-- Catálogo: `GET /comandos/vehiculo/{id}` con `Authorization: Bearer …`.
+- Catálogo: `GET /cuenta/vehiculos/{id}/comandos` con `Authorization: Bearer …`.
 - Validación de sesión que realiza el servicio auxiliar: `GET /auth/me` con el mismo Bearer.
-- Envío de un movimiento confirmado: `POST /vehiculos/{id}/movimiento` con `{ "comando_id": número, "origen": "WEB_CV" }`, el valor de origen confirmado por la aplicación Visión existente. La IA auxiliar nunca llama esta ruta.
+- Envío de un movimiento confirmado: `POST /cuenta/vehiculos/{id}/movimiento` con el ID de un comando del catálogo. La IA auxiliar nunca llama esta ruta.
 - WSS: `wss://iotalis.duckdns.org/ws/cuenta/vehiculo/{id}`. El navegador manda `{ "access_token": "…" }` como primer mensaje después de abrir la conexión.
 - Nueva ruta auxiliar (solo interpreta): `POST /voice/interpret`, audio multipart, proveedor y vehículo. Devuelve `valido`, `transcripcion`, `codigo` y `duracion_ms`; no invoca las APIs de movimientos.
 - Escucha continua: el reconocimiento de voz del navegador transcribe cada frase y `POST /voice/interpret-text` valida la palabra de activación Ali y contrasta la acción con el catálogo real. Las frases claras del catálogo se resuelven directamente; Gemini interpreta las expresiones que no coinciden con un alias exacto. La clave del proveedor permanece en el servidor.
 
-En escucha continua, **Habilitar envío** es una autorización explícita: cada frase Ali se valida contra los comandos activos devueltos por `GET /comandos/vehiculo/{id}` y genera como máximo un `POST /vehiculos/{id}/movimiento` con un solo `comando_id` real. No se manda el catálogo ni un lote de movimientos. El backend publica un evento WSS por cada solicitud aceptada. El movimiento permanece activo hasta la siguiente orden válida o hasta DETENER; no se manda un DETENER automático entre órdenes. Si el comando no existe, falla REST/WSS, se pierde la conexión o se oculta la página, la escucha se detiene y requiere rearme. DETENER tiene prioridad y no pasa por IA. REST/WSS no comprueban ejecución física.
+En escucha continua, **Habilitar envío** es una autorización explícita: cada frase Ali se valida contra los comandos activos de la unidad autorizada y genera como máximo un `POST /cuenta/vehiculos/{id}/movimiento` con un solo `comando_id` real. No se manda el catálogo ni un lote de movimientos. El backend publica un evento WSS por cada solicitud aceptada. El movimiento permanece activo hasta la siguiente orden válida o hasta DETENER; no se manda un DETENER automático entre órdenes. Si el comando no existe, falla REST/WSS, se pierde la conexión o se oculta la página, la escucha se detiene y requiere rearme. DETENER tiene prioridad y no pasa por IA. REST/WSS no comprueban por sí solos la ejecución física.
 
 Los comandos que comparten código para encender/apagar (sonido y LED) solo se aceptan si la transcripción contiene claramente «enciende/activa» o «apaga/desactiva». El estado se envía en `estado_salida`; las frases ambiguas se rechazan.
 
@@ -20,7 +20,7 @@ Los comandos que comparten código para encender/apagar (sonido y LED) solo se a
 
 1. Abre la pestaña **Voz IA** dentro de Visión y permite el reconocimiento del micrófono.
 2. Con **Modo local** activado, pulsa **Grabar** una vez y prueba: «Ali, avanza», «Ali, ve hacia atrás», «Ali, gira a la izquierda», «Ali, gira la cabina a la derecha», «Ali, sube la pala», «Ali, apaga el sonido» o «Ali, apaga el LED». En local solo se simula; no llama IA, REST ni WSS.
-3. Para enviar comandos reales, inicia sesión en Visión, deja el hardware físicamente desconectado, confirma esa condición, desactiva modo local, conecta WSS y pulsa **Habilitar envío**. Después pulsa **Grabar** una vez. Cada orden empieza con «Ali»; cada orden se envía como solicitud REST individual y produce su evento WSS individual. Si dices varias frases Ali seguidas, se procesan en orden, una por una.
+3. Para enviar comandos reales, inicia sesión en Visión, desactiva modo local, confirma que el carrito está encendido y despejado, conecta WSS y pulsa **Habilitar envío**. Después pulsa **Grabar** una vez. Cada orden empieza con «Ali»; cada orden se envía como solicitud REST individual y produce su evento WSS individual. Si dices varias frases Ali seguidas, se procesan en orden, una por una.
 4. Di «Ali, detener» o pulsa **DETENER** para solicitar el comando de parada y cerrar la escucha. Al perder WSS, cambiar de unidad o cambiar de pestaña, la escucha se detiene por seguridad y hace falta habilitarla de nuevo.
 
 La escucha continua requiere que el navegador implemente Web Speech `SpeechRecognition`. Permanece activa entre órdenes y se cierra con «Ali, detener» o el botón **DETENER**; también se detiene ante pérdida de sesión, WSS, errores o al ocultar la pestaña por seguridad. No se guarda un archivo de audio largo: el navegador reconoce las frases y la aplicación envía cada transcripción por separado a Gemini. Algunos navegadores procesan el audio mediante un servicio remoto; revisa su privacidad y disponibilidad. La documentación de [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) explica esa disponibilidad y el tratamiento de audio según el navegador.
@@ -76,8 +76,8 @@ Referencias oficiales que conviene revisar antes de elegir el modelo: [Gemini au
 
 1. Abre una solicitud **WebSocket** a `wss://iotalis.duckdns.org/ws/vehiculo/1` (o la ruta WSS de cuenta documentada arriba, según el tipo de sesión que quieras validar).
 2. Si usas la ruta de cuenta, envía el JSON de autenticación como primer mensaje: `{"access_token":"TOKEN_DE_LA_SESION"}`. No pegues ni guardes el token en el repositorio.
-3. Mantén Postman conectado, inicia sesión en esta práctica, consulta el catálogo y arma el envío con hardware desconectado.
-4. Desactiva modo local, confirma que el hardware está desconectado, habilita el envío e inicia escucha continua. Di “Ali, avanza” y después “Ali, ve hacia atrás”. Verifica que sean dos solicitudes REST individuales y dos eventos WSS separados en Postman.
+3. Mantén Postman conectado, inicia sesión en esta práctica, consulta el catálogo y arma el envío.
+4. Desactiva modo local, confirma que el carrito está listo, habilita el envío e inicia escucha continua. Di “Ali, avanza” y después “Ali, ve hacia atrás”. Verifica que sean dos solicitudes REST individuales y dos eventos WSS separados en Postman y observa el movimiento del carrito.
 5. Compara `vehiculo_id`, `comando_id`/`codigo` y hora cuando esos campos vengan en el evento. El evento WSS no prueba ejecución física.
 
 ## Publicar la página dentro de Visión

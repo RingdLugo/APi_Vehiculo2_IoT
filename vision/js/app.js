@@ -1,5 +1,5 @@
 import { CONFIG } from "../config.js?v=6";
-import { ApiClient } from "./api-client.js?v=3";
+import { ApiClient } from "./api-client.js?v=4";
 import { Camera } from "./camera.js";
 import { HandTracker } from "./hand-tracker.js";
 import {
@@ -222,7 +222,7 @@ const verifiedCommandCount = () => new Set([
   ...(isStopVerified() ? ["DETENER"] : []),
 ]).size;
 
-const physicalConfirmed = () => $("#physical-disconnected").checked;
+const physicalConfirmed = () => $("#physical-ready").checked;
 const commandAdapter = api.createCommandAdapter(() => vehicle?.id_vehiculo ?? CONFIG.defaultVehicleId);
 
 const readyForCamera = ({ stop = false } = {}) => (stop
@@ -288,7 +288,7 @@ async function armJoystick() {
   if (joystickArmed) return;
   if (voiceArmed || voiceDisarming) throw new Error("Desarma primero Voz IA para mantener una sola fuente de control.");
   if (!$("#local-mode").checked && !joystickRealReady()) {
-    throw new Error("Para conectar el joystick: inicia sesión, conecta WSS, carga el catálogo y confirma hardware desconectado. En DEMO local no se envían órdenes.");
+    throw new Error("Para conectar el joystick: inicia sesión, conecta WSS, carga el catálogo y confirma que el carrito está listo. En DEMO local no se envían órdenes.");
   }
   joystickPending = true; updateJoystickUi("Preparando el joystick y desarmando las otras fuentes…");
   try {
@@ -485,7 +485,7 @@ function armBlockReason() {
     return "Inicia la cámara";
   }
   if ($("#local-mode").checked) return "Desactiva Modo local";
-  if (!physicalConfirmed()) return "Confirma hardware desconectado";
+  if (!physicalConfirmed()) return "Confirma que el carrito está listo";
   if (activeSource === "sensors" && !motionEngine.calibration) return "Calibra postura neutra";
   if (activeSource === "camera" && !gestureEngine.calibration) return "Calibra ambas manos";
   if (!isStopVerified()) return activeSource === "sensors" ? "Verifica retorno neutral" : "Verifica DETENER en local";
@@ -1012,9 +1012,9 @@ $("#local-mode").addEventListener("change", () => {
   }
   updateSafety();
 });
-$("#physical-disconnected").addEventListener("change", () => {
-  if (!physicalConfirmed()) void activeController().stop("Confirmación de hardware retirada");
-  if (!physicalConfirmed() && joystickArmed && !$("#local-mode").checked) void stopJoystick("Confirmación de hardware retirada");
+$("#physical-ready").addEventListener("change", () => {
+  if (!physicalConfirmed()) void activeController().stop("Confirmación de carrito retirada");
+  if (!physicalConfirmed() && joystickArmed && !$("#local-mode").checked) void stopJoystick("Confirmación de carrito retirada");
   updateSafety();
 });
 

@@ -1,7 +1,7 @@
 import { CONFIG } from "../config.js";
 import { AudioManager } from "./audio-manager.js";
 import { AiClient } from "./ai-client.js?v=2";
-import { ApiClient } from "./api-client.js";
+import { ApiClient } from "./api-client.js?v=2";
 import { VoiceCommandController } from "./command-controller.js?v=3";
 import { ContinuousSpeechListener } from "./continuous-listener.js";
 import { WsClient } from "./ws-client.js";
@@ -21,7 +21,7 @@ let continuousActive = false; let continuousEpoch = 0; let continuousQueue = Pro
 let continuousStartedAt = 0;
 let continuousAbort = null; let lastContinuousTranscript = ""; let lastContinuousAt = 0;
 const vehicleId = () => Number($("#vehicle-id").value) || CONFIG.defaultVehicleId;
-const getReady = () => Boolean(api.token && commands.length && ws.isOpen && $("#hardware-off").checked && !$("#local-mode").checked && parentVoiceReady);
+const getReady = () => Boolean(api.token && commands.length && ws.isOpen && $("#physical-ready").checked && !$("#local-mode").checked && parentVoiceReady);
 const controller = new VoiceCommandController({ api, getVehicleId: vehicleId, getCommands: () => commands, getReady });
 const audio = new AudioManager({ onLevel: drawWaveform });
 
@@ -41,7 +41,7 @@ function armBlockReason() {
   if (!api.token) return "Inicia sesión para habilitar";
   if (!commands.length) return "Carga el catálogo API";
   if (!ws.isOpen) return "Esperando conexión WSS";
-  if (!$("#hardware-off").checked) return "Confirma hardware desconectado";
+  if (!$("#physical-ready").checked) return "Confirma que el carrito está listo";
   if ($("#local-mode").checked) return "Desactiva modo local para enviar";
   return "Habilitar envío";
 }
@@ -493,7 +493,7 @@ function continuousReadinessMessage() {
   if (!api.token) return "La cuenta de Visión no está conectada. Inicia sesión desde la página principal.";
   if (!commands.length) return "La sesión está conectada, pero falta cargar el catálogo API.";
   if (!ws.isOpen) return "La sesión está conectada, pero WSS no está autorizado.";
-  if (!$("#hardware-off").checked) return "Confirma que el vehículo físico está desconectado.";
+  if (!$("#physical-ready").checked) return "Confirma que el carrito está encendido y despejado.";
   if ($("#local-mode").checked) return "Desactiva Simulación local para enviar movimientos.";
   return "La sesión y WSS siguen conectados. El control quedó desarmado; pulsa Habilitar envío y después Grabar.";
 }
@@ -599,7 +599,7 @@ $("#local-mode").addEventListener("change", () => {
   }
   updateSafety();
 });
-$("#hardware-off").addEventListener("change", () => { if (!$("#hardware-off").checked && controller.armed) void controller.disarm("Confirmación de hardware retirada", { sendStop: true }); updateSafety(); });
+$("#physical-ready").addEventListener("change", () => { if (!$("#physical-ready").checked && controller.armed) void controller.disarm("Confirmación de carrito retirada", { sendStop: true }); updateSafety(); });
 $("#vehicle-id").addEventListener("change", () => {
   const id = vehicleId(); if (!Number.isInteger(id) || id < 1) { $("#vehicle-id").value = String(CONFIG.defaultVehicleId); return; }
   if (controller.armed) void controller.disarm("Cambio de vehículo", { sendStop: true });

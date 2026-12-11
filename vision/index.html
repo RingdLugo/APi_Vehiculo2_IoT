@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="./css/styles.css?v=27" />
     <link rel="stylesheet" href="./css/embedded-control.css?v=2" />
     <script>if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed-mode");</script>
-    <script type="module" src="./js/app.js?v=52"></script>
+    <script type="module" src="./js/app.js?v=53"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -99,7 +99,7 @@
             <p id="calibration-status" class="calibration-status" data-state="pending" role="status" aria-live="polite"><span aria-hidden="true"></span>Calibración pendiente · inicia sensores, sostén el teléfono neutro y pulsa “Calibrar postura neutra”.</p>
             <div class="safety-checks">
               <label class="check-row"><input id="local-mode" type="checkbox" checked /><span><strong>Modo local</strong><small>Lee sensores o gestos sin enviar órdenes REST.</small></span></label>
-              <label class="check-row"><input id="physical-disconnected" type="checkbox" /><span><strong>Confirmo hardware desconectado</strong><small>Sin ESP8266/ESP32 ni motores; la validación concluye en WSS.</small></span></label>
+              <label class="check-row"><input id="physical-ready" type="checkbox" /><span><strong>Confirmo que el carrito está listo y despejado</strong><small>La API no detecta los motores; verifica que el carrito esté encendido y libre antes de armar.</small></span></label>
             </div>
             <div class="arm-actions">
               <button id="arm-button" class="button button-arm" type="button" disabled>Inicia sesión para enviar</button>
@@ -245,8 +245,8 @@
         </section>
 
         <section class="app-panel events-panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" hidden>
-          <header class="panel-heading"><div><span class="eyebrow">VALIDACIÓN SEPARADA</span><h1>Solicitudes y eventos</h1><p>Una respuesta HTTP aceptada y un evento WSS no demuestran ejecución física. La validación concluye en el evento WSS; sin motores ni CONTROL.</p></div><button id="clear-log" class="button button-secondary" type="button">Limpiar registro</button></header>
-          <div class="event-summary"><article><span>REST</span><strong id="rest-summary">Sin solicitar</strong><small>Aceptación del backend</small></article><article><span>WSS</span><strong id="wss-summary">Sin recibir</strong><small>Evento observado en este cliente</small></article><article><span>FÍSICO</span><strong>No verificado</strong><small>Sin ESP8266/ESP32 ni integración CONTROL</small></article></div>
+          <header class="panel-heading"><div><span class="eyebrow">VALIDACIÓN DEL CARRITO</span><h1>Solicitudes y eventos</h1><p>REST confirma la solicitud y WSS distribuye cada orden a los clientes conectados. Comprueba el movimiento observando el carrito físico.</p></div><button id="clear-log" class="button button-secondary" type="button">Limpiar registro</button></header>
+          <div class="event-summary"><article><span>REST</span><strong id="rest-summary">Sin solicitar</strong><small>Aceptación del backend</small></article><article><span>WSS</span><strong id="wss-summary">Sin recibir</strong><small>Evento observado en este cliente</small></article><article><span>FÍSICO</span><strong>Por comprobar</strong><small>Verifica visualmente cada movimiento</small></article></div>
           <details class="event-payload"><summary>Última solicitud REST enviada</summary><pre id="rest-request-detail">Sin solicitudes.</pre></details>
           <details class="event-payload" open><summary>Último mensaje WSS recibido</summary><p id="wss-event-time">Sin mensajes.</p><pre id="wss-payload">Sin mensajes. Al enviar un movimiento, la API debe publicarlo en el canal WSS de cuenta.</pre></details>
           <ol id="event-log" class="event-log" aria-live="polite" aria-relevant="additions"></ol>

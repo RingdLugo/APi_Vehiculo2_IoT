@@ -28,10 +28,10 @@ export class ApiClient {
   }
   logout() { this.token = null; this.user = null; }
   health() { return this.request(CONFIG.apiHealthPath, { timeoutMs: 5000 }); }
-  vehicle(id) { return this.request(`/vehiculos/${encodeURIComponent(id)}`); }
-  commands(id) { return this.request(`/comandos/vehiculo/${encodeURIComponent(id)}`); }
+  vehicle(id) { return this.request(`/cuenta/vehiculos/${encodeURIComponent(id)}`); }
+  commands(id) { return this.request(`/cuenta/vehiculos/${encodeURIComponent(id)}/comandos`); }
   sendMovement(vehicleId, commandId, outputState) {
-    return this.request(`/vehiculos/${encodeURIComponent(vehicleId)}/movimiento`, {
+    return this.request(`/cuenta/vehiculos/${encodeURIComponent(vehicleId)}/movimiento`, {
       method: "POST", body: { comando_id: Number(commandId), origen: CONFIG.commandOrigin, ...(typeof outputState === "boolean" ? { estado_salida: outputState } : {}) },
     });
   }

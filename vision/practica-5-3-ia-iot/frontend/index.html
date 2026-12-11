@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="./css/styles.css?v=4" />
     <link rel="stylesheet" href="./css/embed.css?v=10" />
-    <script type="module" src="./js/app.js?v=14"></script>
+    <script type="module" src="./js/app.js?v=15"></script>
   </head>
   <body>
     <main class="shell">
@@ -64,7 +64,7 @@
           </div>
           <div class="arm-box">
             <label class="check-line"><input id="local-mode" type="checkbox" checked /><span><strong>Simulación local</strong><small>La IA propone, pero REST no recibe movimientos.</small></span></label>
-            <label class="check-line"><input id="hardware-off" type="checkbox" /><span><strong>Confirmo que el vehículo físico está desconectado</strong><small>Esta práctica no prueba motores ni ESP8266.</small></span></label>
+            <label class="check-line"><input id="physical-ready" type="checkbox" /><span><strong>Confirmo que el carrito está listo y despejado</strong><small>La API no detecta los motores; verifica que el carrito esté encendido y libre antes de armar.</small></span></label>
             <button id="arm-button" class="button button-arm" type="button" disabled>Inicia sesión para habilitar</button>
           </div>
           <div class="proposal-actions"><button id="confirm-button" class="button button-primary" type="button" disabled>Confirmar y enviar</button><button id="reject-button" class="button button-light" type="button" disabled>Cancelar propuesta</button></div>

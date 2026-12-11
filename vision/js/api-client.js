@@ -78,11 +78,11 @@ export class ApiClient {
   }
 
   async getVehicle(vehicleId) {
-    return this.request(`/vehiculos/${encodeURIComponent(vehicleId)}`);
+    return this.request(`/cuenta/vehiculos/${encodeURIComponent(vehicleId)}`);
   }
 
   async getCommands(vehicleId) {
-    const data = await this.request(`/comandos/vehiculo/${encodeURIComponent(vehicleId)}`);
+    const data = await this.request(`/cuenta/vehiculos/${encodeURIComponent(vehicleId)}/comandos`);
     if (!Array.isArray(data)) throw new ApiError("El catálogo de comandos no llegó como una lista.");
     return data.filter((command) => command && Number.isInteger(Number(command.id_comando))
       && Number.isFinite(Number(command.codigo)) && typeof command.nombre === "string"
@@ -99,7 +99,7 @@ export class ApiClient {
   }
 
   sendMovement(vehicleId, commandId, signal, outputState, origen = CONFIG.movementOrigin) {
-    return this.request(`/vehiculos/${encodeURIComponent(vehicleId)}/movimiento`, {
+    return this.request(`/cuenta/vehiculos/${encodeURIComponent(vehicleId)}/movimiento`, {
       method: "POST", body: { comando_id: Number(commandId), origen,
         ...(typeof outputState === "boolean" ? { estado_salida: outputState } : {}) }, signal, withStatus: true,
     });

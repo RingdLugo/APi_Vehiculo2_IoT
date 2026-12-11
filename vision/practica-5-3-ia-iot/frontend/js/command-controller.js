@@ -5,7 +5,7 @@ export class VoiceCommandController extends EventTarget {
     super(); Object.assign(this, { api, getVehicleId, getCommands, getReady });
     this.armed = false; this.disarming = false; this.proposal = null; this.generation = 0; this.motionActive = false; this.pendingRequest = null;
   }
-  arm() { if (!this.getReady()) throw new Error("Faltan sesión WSS, catálogo o confirmación de hardware desconectado."); this.armed = true; this.#emit("armed", "Envío de voz habilitado; inicia escucha continua para aceptar órdenes seguidas."); }
+  arm() { if (!this.getReady()) throw new Error("Faltan sesión WSS, catálogo o confirmación de que el carrito está listo."); this.armed = true; this.#emit("armed", "Envío de voz habilitado; inicia escucha continua para aceptar órdenes seguidas."); }
   async disarm(reason = "Control desarmado", { sendStop = false } = {}) {
     this.armed = false; this.generation++; this.motionActive = false; this.cancelProposal(reason);
     if (!sendStop) { this.#emit("disarmed", reason); return; }
