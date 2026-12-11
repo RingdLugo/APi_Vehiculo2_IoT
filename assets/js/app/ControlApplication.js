@@ -3,12 +3,12 @@ import { VehicleApi } from "../api/VehicleApi.js?v=20261123-8";
 import { HttpClient } from "../api/HttpClient.js?v=20261122-6";
 import { JoystickController } from "../control/JoystickController.js?v=20261123-5";
 import { MovementCatalog } from "../control/MovementCatalog.js?v=20261123-1";
-import { DemoView } from "../control/DemoView.js?v=20261123-1";
+import { DemoView } from "../control/DemoView.js?v=20261210-2";
 import { VehicleSocket } from "../websocket/VehicleSocket.js?v=20261123-3";
 import { StatusView } from "../ui/StatusView.js?v=20261122-6";
 import { ErrorPresenter } from "../ui/ErrorPresenter.js?v=20261109-3";
 import { BubbleEffects } from "../ui/BubbleEffects.js?v=20261109-3";
-import { ControlView } from "../ui/ControlView.js?v=20261125-1";
+import { ControlView } from "../ui/ControlView.js?v=20261210-1";
 import { MonitoringView } from "../monitoring/MonitoringView.js?v=20261125-2";
 import { MonitorSynchronizer } from "../monitoring/MonitorSynchronizer.js?v=20261112-1";
 import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-3";
@@ -42,7 +42,7 @@ export class ControlApplication {
     this.activeDemo = false; this.activeDemoId = null; this.demoStarting = false; this.demoController = null; this.demoRequestController = null;
     this.actionSequence = 0; this.userActionRevision = 0; this.commandBusy = false; this.commandController = null;
     this.pendingCommand = null; this.currentActionCommandId = null; this.demoEventRevision = 0;
-    this.demoPreviewController = null; this.demoPreviewSequence = 0;
+    this.demoPreviewController = null; this.demoPreviewSequence = 0; this.demoPreviewStepsCount = 0;
     this.catalogRevision = 0; this.commandControlsInstalled = false;
     this.actionMessage = this.view.actionMessage; this.actionState = this.view.actionState; this.stopButton = this.view.stopButton;
     this.demoSelect = this.view.demoSelect; this.demoStartButton = this.view.demoStartButton; this.demoCancelButton = this.view.demoCancelButton;
@@ -125,13 +125,12 @@ export class ControlApplication {
   }
   updateBuyerCapabilities() {
     const roles = this.currentIdentity?.type === "account" ? this.currentIdentity.principal.roles : [];
-    this.canDesignDemos = this.isSimulatedVehicle
-      && roles.some((role) => ["USUARIO", "ADMINISTRADOR"].includes(role));
+    this.canDesignDemos = roles.some((role) => ["USUARIO", "ADMINISTRADOR"].includes(role));
     this.$("#demo-tab-create").hidden = !this.canDesignDemos;
     this.$("#demo-tab-edit").hidden = !this.canDesignDemos;
     if (!this.canDesignDemos && this.demoTabActive !== "run") this.demoTabActive = "run";
     this.activateDemoTab(this.demoTabActive || "run");
-    if (this.canDesignDemos) void this.loadSimulationSettings();
+    if (this.canDesignDemos && this.isSimulatedVehicle) void this.loadSimulationSettings();
   }
   drawStatuses() { this.statusView.render(this.statusContainer, this.state); }
   start() { return this.initialize(); }
@@ -212,6 +211,7 @@ export class ControlApplication {
     this.outputStates = this.readOutputStates();
     this.demoSelect.replaceChildren(new Option("Cargando DEMOs…", ""));
     this.demoSelect.disabled = true;
+    this.demoPreviewStepsCount = 0;
     this.syncControlAvailability();
     this.connectVehicleSocket();
     this.navigateView?.("control");
@@ -329,12 +329,16 @@ export class ControlApplication {
       this.demoPreview.hidden = true;
       this.demoPreview.replaceChildren();
       this.demoPreviewController = null;
+      this.demoPreviewStepsCount = 0;
       this.loadBuyerDemoDraft(0, []);
+      this.syncControlAvailability();
       return;
     }
 
     const controller = new AbortController();
     this.demoPreviewController = controller;
+    this.demoPreviewStepsCount = 0;
+    this.syncControlAvailability();
     this.demoPreview.hidden = false;
     this.renderDemoPreviewError("Consultando la secuencia guardada en la API…");
     try {
@@ -344,10 +348,13 @@ export class ControlApplication {
         throw new Error("La API devolvió una definición de DEMO no válida.");
       }
       this.demoView.renderSteps(this.demoPreview, steps);
+      this.demoPreviewStepsCount = steps.length;
       this.loadBuyerDemoDraft(demoId, steps);
+      this.syncControlAvailability();
     } catch (error) {
       if (sequence === this.demoPreviewSequence && error.name !== "AbortError") {
         this.renderDemoPreviewError(`No se pudo consultar la definición: ${this.userFacingError(error)}`);
+        this.syncControlAvailability();
       }
     } finally {
       if (sequence === this.demoPreviewSequence) this.demoPreviewController = null;
@@ -358,6 +365,7 @@ export class ControlApplication {
     this.view.setAvailability({
       locked: !this.vehicleValidated || this.activeDemo || this.demoStarting || this.commandBusy,
       demoLocked: this.activeDemo || this.demoStarting || this.commandBusy || Boolean(this.pendingCommand),
+      demoHasSteps: this.demoPreviewStepsCount > 0,
       commands: this.commands,
       vehicleValidated: this.vehicleValidated,
       activeDemo: this.activeDemo,
@@ -1142,7 +1150,10 @@ export class ControlApplication {
     const editor = this.$(".buyer-demo-editor");
     if (!tools || !this.canDesignDemos || !editor) return;
     editor.hidden = !demo?.editable;
-    if (!demo?.editable) return;
+    if (!demo?.editable) {
+      this.setBuyerDemoStatus(demo ? "Esta DEMO es de solo ejecución. Crea una propia para editar sus pasos." : "Selecciona una DEMO propia para editarla.");
+      return;
+    }
     this.demoDraft = (steps || []).map((step) => ({
       id_comando: Number(step.id_comando ?? step.comando_id),
       duracion_ms: Number(step.duracion_ms ?? 1000), pausa_ms: Number(step.pausa_ms ?? 0),
@@ -1216,13 +1227,14 @@ export class ControlApplication {
   }
 
   async reloadDemoCatalog(selectCreated = false) {
+    const previousDemoId = Number(this.demoSelect.value);
     const rows = await this.api.getDemos();
     this.demosCatalog = Array.isArray(rows) ? rows : [];
     this.demoView.renderCatalog(this.demoSelect, this.demosCatalog);
     if (selectCreated && rows.length) {
       const created = rows.reduce((latest, item) => Number(item.id_demo ?? item.id) > Number(latest.id_demo ?? latest.id) ? item : latest);
       this.demoSelect.value = String(created.id_demo ?? created.id);
-    }
+    } else if (rows.some((item) => Number(item.id_demo ?? item.id) === previousDemoId)) this.demoSelect.value = String(previousDemoId);
     await this.loadDemoPreview();
   }
 

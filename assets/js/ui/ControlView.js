@@ -51,13 +51,13 @@ export class ControlView {
       : `${commandName || "Movimiento"} · enviando comando`;
     readout.dataset.active = "true";
   }
-  setAvailability({ locked, demoLocked = locked, commands, activeDemo, demoStarting, vehicleValidated = true, demoCancelPending = false }) {
+  setAvailability({ locked, demoLocked = locked, demoHasSteps = false, commands, activeDemo, demoStarting, vehicleValidated = true, demoCancelPending = false }) {
     this.root.querySelectorAll(".command-button").forEach((button) => { button.disabled = locked; });
     this.root.querySelectorAll(".joystick").forEach((pad) => { pad.setAttribute("aria-disabled", String(locked)); pad.classList.toggle("is-locked", locked); });
     this.stopButton.disabled = !vehicleValidated || !MovementCatalog.findStop(commands);
     const hasDemos = Boolean(this.demoSelect.querySelector("option[value]:not([value=''])"));
     this.demoSelect.disabled = demoLocked || !hasDemos;
-    this.demoStartButton.disabled = demoLocked || !hasDemos || !this.demoSelect.value;
+    this.demoStartButton.disabled = demoLocked || !hasDemos || !this.demoSelect.value || !demoHasSteps;
     this.demoCancelButton.disabled = demoCancelPending || (!activeDemo && !demoStarting);
   }
 }
