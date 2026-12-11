@@ -76,15 +76,23 @@ export class AdministrationView {
     this.metricsPanel.hidden = true;
     this.vehiclesPanel.hidden = true;
     this.title.textContent = admin ? "Administración IoT" : "Mis vehículos";
-    this.eyebrow.textContent = admin ? "GESTIÓN POR ROL · API AUTENTICADA" : "CUENTA · UNIDADES ASIGNADAS";
+    this.eyebrow.textContent = admin ? "GESTIÓN COMERCIAL · PRÁCTICA 4.3" : "CUENTA · UNIDADES ASIGNADAS";
     this.notice.textContent = admin
       ? `Administrador de empresa ${principal.id_empresa}. Las operaciones de gestión se validan en la API.`
       : principal.roles.includes("USUARIO")
         ? "Tu lista muestra únicamente las unidades con asignación vigente a tu cuenta. Control, Monitoreo y DEMO usan rutas que validan esa asignación."
         : "Esta cuenta no tiene un rol con acceso a las herramientas disponibles.";
     if (admin) {
+      const vehiclesTitle = this.root.querySelector("#admin-vehicles-title");
+      const vehiclesKicker = this.vehiclesPanel?.querySelector(".eyebrow");
+      if (vehiclesTitle) vehiclesTitle.textContent = "Inventario de unidades";
+      if (vehiclesKicker) vehiclesKicker.textContent = "UNIDADES DE LA EMPRESA";
       this.selectDashboardTab("summary");
     } else {
+      const vehiclesTitle = this.root.querySelector("#admin-vehicles-title");
+      const vehiclesKicker = this.vehiclesPanel?.querySelector(".eyebrow");
+      if (vehiclesTitle) vehiclesTitle.textContent = "Mis vehículos";
+      if (vehiclesKicker) vehiclesKicker.textContent = "UNIDADES AUTORIZADAS";
       this.metricsPanel.hidden = true;
       this.vehiclesPanel.hidden = false;
       this.tools.hidden = true;

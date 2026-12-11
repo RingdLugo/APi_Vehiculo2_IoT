@@ -11,7 +11,7 @@ import { BubbleEffects } from "../ui/BubbleEffects.js?v=20261109-3";
 import { ControlView } from "../ui/ControlView.js?v=20261125-1";
 import { MonitoringView } from "../monitoring/MonitoringView.js?v=20261125-2";
 import { MonitorSynchronizer } from "../monitoring/MonitorSynchronizer.js?v=20261112-1";
-import { AdministrationController } from "../admin/AdministrationController.js?v=20261125-3";
+import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-1";
 
 
 export class ControlApplication {
@@ -76,10 +76,13 @@ export class ControlApplication {
     const isAdmin = authenticated && identity.principal.roles.includes("ADMINISTRADOR");
     this.$(".page-shell")?.classList.toggle("admin-session", Boolean(isAdmin));
     const visibility = {
-      control: authenticated || guest,
-      monitoring: authenticated,
-      demo: authenticated || guest,
-      vision: authenticated,
+      // El rol Administrador se limita al alcance comercial de la práctica 4.3.
+      // El comprador conserva Control, Monitoreo, DEMO y Visión; el invitado,
+      // únicamente el control temporal y la DEMO autorizada.
+      control: !isAdmin && (authenticated || guest),
+      monitoring: !isAdmin && authenticated,
+      demo: !isAdmin && (authenticated || guest),
+      vision: !isAdmin && authenticated,
       admin: !guest,
     };
     for (const button of this.controlNavigation.querySelectorAll("[data-view-target]")) {
@@ -95,7 +98,7 @@ export class ControlApplication {
       else button.removeAttribute("aria-hidden");
     }
     const navOrder = isAdmin
-      ? ["admin", "control", "monitoring", "demo", "vision"]
+      ? ["admin"]
       : ["control", "monitoring", "demo", "vision", "admin"];
     const navButtons = new Map([...this.controlNavigation.querySelectorAll("[data-view-target]")]
       .map((button) => [button.dataset.viewTarget, button]));
@@ -104,6 +107,7 @@ export class ControlApplication {
       if (button) this.controlNavigation.append(button);
     }
     if (!identity) this.navigateView?.("admin");
+    else if (isAdmin) this.navigateView?.("admin");
     else if (guest && ["admin", "monitoring"].includes(this.currentView)) this.navigateView?.("control");
     this.$("#demo-quick").hidden = false;
     this.syncVisionContext();
@@ -938,7 +942,10 @@ export class ControlApplication {
     const setActiveView = (view) => {
       const previousView = this.currentView;
       const hasSession = this.api.hasControlSession();
+      const identity = this.currentIdentity;
+      const isAdmin = identity?.type === "account" && identity.principal.roles.includes("ADMINISTRADOR");
       if (!hasSession) view = "admin";
+      if (isAdmin && view !== "admin") view = "admin";
       if (this.api.hasGuestSession() && ["monitoring", "admin"].includes(view)) view = "control";
       if (this.api.hasGuestSession() && view === "vision") view = "control";
       if (this.api.hasGuestSession() && ["monitoring", "admin"].includes(view)) view = "control";

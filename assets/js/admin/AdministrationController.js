@@ -1,5 +1,5 @@
 import { AdminApi, ADMIN_RESOURCE_DEFINITIONS } from "./AdminApi.js?v=20261124-2";
-import { AdministrationView } from "./AdministrationView.js?v=20261125-2";
+import { AdministrationView } from "./AdministrationView.js?v=20261210-1";
 
 const TOKEN_KEY = "control-iot:access-token";
 const GUEST_TOKEN_KEY = "control-iot:guest-token";
