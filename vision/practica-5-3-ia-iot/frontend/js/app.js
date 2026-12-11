@@ -220,6 +220,7 @@ if (EMBEDDED_IN_VISION) {
     parentContextQueue = parentContextQueue.then(async () => {
       if (event.data?.type === "vision-context") await applyVisionContext(event.data);
       if (event.data?.type === "vision-voice-ready") { parentVoiceReady = event.data.ready === true; updateSafety(); }
+      if (event.data?.type === "clear-voice-activity") $("#event-log").replaceChildren();
       if (event.data?.type === "vision-disarm-voice") {
         parentVoiceReady = false;
         stopContinuousUi(event.data.reason || "Cambiaste de sección; escucha finalizada.");

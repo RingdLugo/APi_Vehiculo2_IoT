@@ -25,7 +25,7 @@ import { updateSensorVisualizer } from "./sensor-visualizer.js?v=3";
 import { WsClient } from "./ws-client.js?v=4";
 import { CommandController } from "./command-controller.js?v=5";
 import { createExcavatorTwin } from "./excavator-twin.js?v=1";
-import { $, log, service, bindTabs, checkBrowser } from "./ui.js?v=4";
+import { $, log, service, bindTabs, checkBrowser } from "./ui.js?v=5";
 
 const api = new ApiClient();
 const ws = new WsClient();
@@ -177,16 +177,7 @@ window.addEventListener("message", (event) => {
     updateSafety(event.data.message ?? "");
   }
   if (event.data?.type === "voice-activity" && typeof event.data.message === "string") {
-    const list = $("#voice-activity-log");
-    if (list) {
-      const row = document.createElement("li"); const time = document.createElement("time"); const text = document.createElement("span");
-      const timestamp = Number(event.data.timestamp) || Date.now();
-      time.dateTime = new Date(timestamp).toISOString();
-      time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date(timestamp));
-      text.textContent = `[${String(event.data.kind || "info").toUpperCase()}] ${event.data.message}`;
-      row.append(time, text); list.prepend(row);
-      while (list.children.length > 30) list.lastElementChild.remove();
-    }
+    log(event.data.message, event.data.kind || "info", "voice", event.data.timestamp);
   }
 });
 
@@ -312,10 +303,10 @@ function queueJoystickRequest(name) {
     $("#request-status").textContent = "Enviando…";
     const result = await commandAdapter.send(command.id_comando, controller.signal);
     $("#request-status").textContent = `HTTP ${result.status} · ${command.nombre}`;
-    log(`REST HTTP ${result.status} aceptado para ${command.nombre}; esperando evento WSS.`, "rest");
+    log(`REST HTTP ${result.status} aceptado para ${command.nombre}; esperando evento WSS.`, "rest", "control");
   }).catch((error) => {
     $("#joystick-status").textContent = error.message;
-    log(`Joystick: ${error.message}`, "error");
+    log(`Joystick: ${error.message}`, "error", "control");
   });
   return joystickQueue;
 }
@@ -333,8 +324,8 @@ async function stopJoystick(reason = "Joystick detenido", { sendStop = true, for
         const result = await commandAdapter.send(stop.id_comando, new AbortController().signal);
         $("#requested-command").textContent = `${stop.nombre} · código ${stop.codigo}`;
         $("#request-status").textContent = `HTTP ${result.status} · DETENER`;
-        log(`REST HTTP ${result.status} aceptado para DETENER (${reason}); la ejecución física no queda confirmada.`, "stop");
-      }).catch((error) => log(`No se confirmó DETENER del joystick: ${error.message}`, "error"));
+        log(`REST HTTP ${result.status} aceptado para DETENER (${reason}); la ejecución física no queda confirmada.`, "stop", "control");
+      }).catch((error) => log(`No se confirmó DETENER del joystick: ${error.message}`, "error", "control"));
       await joystickQueue;
     }
   } else if (wasArmed && !networkStop) animateTwin("DETENER");
@@ -974,6 +965,7 @@ document.querySelectorAll("[data-open-panel]").forEach((button) => button.addEve
 document.querySelectorAll("[data-clear-activity]").forEach((button) => button.addEventListener("click", () => {
   const target = button.dataset.clearActivity === "sensors" ? "sensor" : button.dataset.clearActivity;
   document.getElementById(`${target}-activity-log`)?.replaceChildren();
+  if (target === "voice") sendVoiceMessage({ type: "clear-voice-activity" });
 }));
 
 $("#sensors-start").addEventListener("click", startSensors);
@@ -1171,7 +1163,7 @@ function handleControllerState(sourceName, event) {
   $("#request-status").textContent = state === "accepted" ? `HTTP aceptado · ${message}` : state === "sending" ? `Solicitud en curso · ${message}` : message;
   $("#rest-summary").textContent = state === "accepted" || state === "stop-accepted"
     ? `HTTP ${extra?.status ?? "aceptado"}` : ({ sending: "Enviando comando", stopping: "Enviando DETENER", error: "Error", conflict: "Conflicto · DETENER" })[state] ?? state;
-  $("#safety-status").textContent = message; log(message, state);
+  $("#safety-status").textContent = message; log(message, state, sourceName);
   updateSafety(message);
 }
 

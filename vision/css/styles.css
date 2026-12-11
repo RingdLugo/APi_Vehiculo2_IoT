@@ -395,3 +395,7 @@ select option{background:#fff;color:#34294b}
 .control-panel .request-strip{grid-column:1/-1;grid-row:2}
 @media(max-width:1120px){.control-panel .camera-controls{grid-template-columns:minmax(13rem,.8fr) minmax(19rem,1.2fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}.control-panel .safety-panel{grid-column:1;grid-row:1}.excavator-twin-panel{grid-column:1;grid-row:2}.api-command-panel{grid-column:2;grid-row:1/3}.control-panel .request-strip{grid-column:1/-1;grid-row:3}.twin-stage{min-height:8rem}}
 @media(max-width:640px){.control-panel .camera-controls{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(17rem,auto) minmax(15rem,auto) auto;overflow:visible}.control-panel .safety-panel,.excavator-twin-panel,.api-command-panel,.control-panel .request-strip{grid-column:1;grid-row:auto}.excavator-twin-panel{min-height:26rem;padding:.5rem}.twin-stage{min-height:11rem}.joystick-pad{grid-template-columns:repeat(3,2.45rem);grid-template-rows:auto repeat(3,2.25rem)}.api-command-panel{max-height:none;overflow:visible}.control-panel .camera-controls{flex:initial}.control-panel{overflow-y:auto}}
+.event-log{overflow-y:auto;scrollbar-width:thin}
+#panel-events #event-log{min-height:0;flex:1;overflow-y:auto}
+.activity-box[open] .event-log{max-height:min(35dvh,18rem);overflow-y:auto}
+@media(max-width:640px){.event-log li:nth-child(n+5){display:grid}.activity-box[open] .event-log{max-height:30dvh}}

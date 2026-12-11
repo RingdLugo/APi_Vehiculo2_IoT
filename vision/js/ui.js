@@ -1,21 +1,27 @@
 /** Helpers de interfaz compartidos por la aplicación. */
 export const $ = (selector) => document.querySelector(selector);
 
-export function log(text, kind = "info") {
-  const createRow = () => {
-    const row = document.createElement("li"); const time = document.createElement("time"); const body = document.createElement("span");
-    time.dateTime = new Date().toISOString();
-    time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(new Date());
-    body.textContent = `[${kind.toUpperCase()}] ${text}`; row.append(time, body); return row;
+export function log(text, kind = "info", source = null, timestamp = Date.now()) {
+  const sectionBySource = { sensors: "panel-sensors", camera: "panel-camera", control: "panel-control", voice: "panel-voice" };
+  const activityBySection = {
+    "panel-sensors": "sensor-activity-log", "panel-camera": "camera-activity-log",
+    "panel-control": "control-activity-log", "panel-voice": "voice-activity-log",
+    "panel-mapping": "sensor-activity-log",
   };
-  const section = $(".app-panel.is-active")?.id;
-  const activityId = ({ "panel-sensors": "sensor-activity-log", "panel-camera": "camera-activity-log", "panel-control": "control-activity-log", "panel-voice": "voice-activity-log", "panel-mapping": "sensor-activity-log" })[section];
-  const activity = activityId && document.getElementById(activityId);
+  const sourceSection = sectionBySource[source] ?? sectionBySource[String(kind).toLowerCase()];
+  const visibleSection = document.querySelector(".app-panel:not([hidden])")?.id;
+  const activity = document.getElementById(activityBySection[sourceSection ?? visibleSection] ?? "");
   const general = $("#event-log");
-  for (const list of new Set([activity, general].filter(Boolean))) {
-    list.prepend(createRow());
-    while (list.children.length > 30) list.lastElementChild.remove();
-  }
+  const date = new Date(Number(timestamp) || Date.now());
+  const addRow = (list) => {
+    if (!list) return;
+    const row = document.createElement("li"); const time = document.createElement("time"); const body = document.createElement("span");
+    time.dateTime = date.toISOString();
+    time.textContent = new Intl.DateTimeFormat("es-MX", { timeStyle: "medium" }).format(date);
+    body.textContent = `[${String(kind).toUpperCase()}] ${String(text)}`; row.append(time, body); list.prepend(row);
+    while (list.children.length > 40) list.lastElementChild.remove();
+  };
+  for (const list of new Set([general, activity].filter(Boolean))) addRow(list);
 }
 
 export function service(name, state, text) {
@@ -35,7 +41,9 @@ export function switchPanel(name, focus = false) {
     const active = button.dataset.panel === name;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
-    document.getElementById(button.getAttribute("aria-controls")).hidden = !active;
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    panel.hidden = !active;
+    panel.classList.toggle("is-active", active);
     if (active && focus) button.focus();
   }
 }
