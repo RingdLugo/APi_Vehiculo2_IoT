@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8effb" />
+    <meta name="description" content="Práctica independiente de control IoT mediante instrucciones de voz e IA." />
+    <title>Visión IoT · Práctica 5.3</title>
+    <script>if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed-mode");</script>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./css/styles.css?v=4" />
+    <link rel="stylesheet" href="./css/embed.css?v=10" />
+    <script type="module" src="./js/app.js?v=13"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Práctica 5.3 Visión IoT">
+          <span class="brand-icon" aria-hidden="true">V<span>·</span></span>
+          <span><strong>VISIÓN IoT</strong><small>5.3 · CONTROL POR VOZ CON IA</small></span>
+        </a>
+        <div class="account-tools">
+          <span id="account-label">Sin sesión</span>
+          <label class="vehicle-field">Unidad <input id="vehicle-id" type="number" min="1" step="1" value="1" /></label>
+          <button id="login-button" class="button button-light" type="button">Conectar cuenta</button>
+        </div>
+      </header>
+
+      <section class="intro">
+        <div><span class="eyebrow">PRÁCTICA 5.3 · IA PARA IoT</span><h1>Control por voz</h1><p>Pulsa Grabar una vez; di “Ali” antes de cada orden. Di “Ali, detener” cuando quieras parar.</p></div>
+        <span id="control-state" class="state-badge">DESARMADO</span>
+      </section>
+
+      <section class="work-grid">
+        <section class="panel voice-panel" aria-labelledby="voice-title">
+          <div class="panel-heading voice-heading"><div><span class="eyebrow">VOZ</span><h2 id="voice-title">Da una instrucción</h2></div><div class="voice-heading-status"><span id="recording-state" class="small-badge">Micrófono apagado</span><article class="service ai-service" data-service="ai"><i></i><span>IA auxiliar</span><strong data-value>Sin verificar</strong></article></div></div>
+          <p class="privacy">El micrófono permanece escuchando y procesa cada frase por separado. El navegador reconoce la voz y envía la transcripción a Gemini; esta aplicación no guarda un archivo de audio.</p>
+          <div class="wave-box" aria-label="Estado de escucha"><div id="wave-placeholder"><span class="mic-icon" aria-hidden="true">🎙</span><strong>Escucha continua</strong><span>Di “Ali, avanza” y una orden a la vez.</span></div></div>
+          <div class="record-meta"><span id="recording-time">00:00</span><span id="audio-size">Audio no guardado</span></div>
+          <div class="record-actions">
+            <button id="record-button" class="button button-primary" type="button">Grabar</button>
+            <button id="finish-button" class="button button-light" type="button" disabled>Finalizar</button>
+          </div>
+          <p id="continuous-transcript" class="status-message" role="status" aria-live="polite">Pulsa Grabar para iniciar. Di “Ali” y una instrucción por frase; di “Ali, detener” o pulsa DETENER para parar. En modo local solo se simula.</p>
+          <label class="field">Proveedor IA
+            <select id="provider" aria-label="Proveedor de inteligencia artificial"><option value="gemini">Google Gemini</option></select>
+          </label>
+          <details class="text-fallback">
+            <summary>Sin micrófono: probar una frase de texto (solo modo local)</summary>
+            <label class="field" for="text-command">Frase de prueba<textarea id="text-command" rows="2" maxlength="180" placeholder="Ejemplo: avanza un poco"></textarea></label>
+            <button id="text-test-button" class="button button-light" type="button">Probar frase local</button>
+            <p>Esta prueba no usa IA ni envía movimientos.</p>
+          </details>
+          <p id="voice-status" class="status-message" role="status" aria-live="polite">Listo. La escucha continua no guarda un audio largo; Gemini interpreta cada transcripción.</p>
+        </section>
+
+        <section class="panel proposal-panel" aria-labelledby="proposal-title">
+          <div class="panel-heading"><div><span class="eyebrow">INTERPRETACIÓN · REVISIÓN HUMANA</span><h2 id="proposal-title">Propuesta de movimiento</h2></div><span id="proposal-badge" class="small-badge">Sin propuesta</span></div>
+          <div class="proposal-card">
+            <span class="proposal-label">Transcripción</span><p id="transcript">Todavía no hay una instrucción.</p>
+            <div class="proposal-values"><div><span class="proposal-label">Comando del catálogo</span><strong id="proposal-command">—</strong></div><div><span class="proposal-label">Movimiento activo</span><strong id="proposal-duration">—</strong></div></div>
+            <span class="proposal-label">Propuesta JSON</span><pre id="proposal-json">Sin propuesta</pre>
+          </div>
+          <div class="arm-box">
+            <label class="check-line"><input id="local-mode" type="checkbox" checked /><span><strong>Simulación local</strong><small>La IA propone, pero REST no recibe movimientos.</small></span></label>
+            <label class="check-line"><input id="hardware-off" type="checkbox" /><span><strong>Confirmo que el vehículo físico está desconectado</strong><small>Esta práctica no prueba motores ni ESP8266.</small></span></label>
+            <button id="arm-button" class="button button-arm" type="button" disabled>Inicia sesión para habilitar</button>
+          </div>
+          <div class="proposal-actions"><button id="confirm-button" class="button button-primary" type="button" disabled>Confirmar y enviar</button><button id="reject-button" class="button button-light" type="button" disabled>Cancelar propuesta</button></div>
+          <div class="emergency-area"><button id="stop-button" class="button button-stop" type="button">■ DETENER</button></div>
+          <p id="proposal-status" class="status-message" role="status" aria-live="polite">Cada propuesta vence en 20 segundos y necesita confirmación explícita.</p>
+          <div class="telemetry"><div><span>Latencia IA</span><strong id="ai-latency">—</strong></div><div><span>Aceptación REST</span><strong id="rest-status">Sin solicitudes</strong></div><div><span>Último evento WSS</span><strong id="wss-event">Sin eventos</strong></div></div>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-title"><div class="panel-heading"><div><span class="eyebrow">TRAZABILIDAD</span><h2 id="log-title">Registro de actividad</h2></div><button id="clear-log" class="button button-light" type="button">Limpiar</button></div><ol id="event-log" aria-live="polite"></ol></section>
+      </section>
+
+      <section class="panel catalog-panel" aria-labelledby="catalog-title">
+        <div class="panel-heading"><div><span class="eyebrow">CATÁLOGO REAL</span><h2 id="catalog-title">Comandos disponibles</h2></div><span id="catalog-status">Conecta tu cuenta para consultar.</span></div>
+        <div id="command-list" class="command-list"><p>Los nombres y códigos se cargarán desde la API al iniciar sesión.</p></div>
+      </section>
+
+      <footer>Desarrollado por Ingrid Alison Porras Lugo · Práctica 5.3 · La aceptación REST y el evento WSS no comprueban movimiento físico.</footer>
+    </main>
+    <dialog id="login-dialog"><form id="login-form" method="dialog"><div class="panel-heading"><h2>Conectar cuenta</h2><button id="close-login" class="button button-light" type="button" aria-label="Cerrar">×</button></div><label class="field">Correo<input id="email" type="email" autocomplete="username" required /></label><label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" required /></label><button id="submit-login" class="button button-primary" type="submit">Conectar</button><p id="login-error" role="alert"></p></form></dialog>
+  </body>
+</html>

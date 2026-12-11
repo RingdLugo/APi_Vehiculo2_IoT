@@ -1,0 +1,54 @@
+html.embed-mode,
+html.embed-mode body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+html.embed-mode .app-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: .35rem;
+  gap: .4rem;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+html.embed-mode .topbar,
+html.embed-mode .service-bar,
+html.embed-mode .app-footer {
+  display: none;
+}
+
+html.embed-mode .view-tabs {
+  position: relative;
+  top: auto;
+  min-height: 2.5rem;
+}
+
+html.embed-mode .workspace {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+html.embed-mode .app-panel {
+  min-height: 100%;
+}
+
+@media (max-width: 900px) {
+  html.embed-mode .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto minmax(75dvh, 1fr);
+  }
+
+  html.embed-mode .workspace {
+    min-height: 75dvh;
+    overflow: visible;
+  }
+}

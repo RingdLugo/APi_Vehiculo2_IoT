@@ -1,0 +1,53 @@
+.vision-view:not([hidden]) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: min(74vh, 54rem);
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line, #e7d9f3);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+#vision-app-frame {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: min(74vh, 54rem);
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.page-shell .control-sidebar {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-areas: "control monitoring demo vision admin" !important;
+}
+
+.page-shell .control-sidebar > [data-view-target="vision"] {
+  grid-area: vision !important;
+}
+
+.page-shell.admin-session .control-sidebar {
+  grid-template-areas: "admin control monitoring demo vision" !important;
+}
+
+@media (max-width: 900px) {
+  .vision-view:not([hidden]),
+  #vision-app-frame {
+    min-height: 78vh;
+    height: 78vh;
+  }
+}
+
+@media (max-width: 700px) {
+  .page-shell .control-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas: "control monitoring" "demo vision" "admin admin" !important;
+  }
+
+  .page-shell.admin-session .control-sidebar {
+    grid-template-areas: "admin control" "monitoring demo" "vision vision" !important;
+  }
+}
