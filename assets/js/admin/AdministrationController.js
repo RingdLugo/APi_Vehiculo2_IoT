@@ -50,7 +50,6 @@ export class AdministrationController {
     this.view.root.querySelector("#guest-primary-request")?.addEventListener("click", () => void this.requestPrimaryGuestAccess());
     this.view.root.querySelector("#guest-model-select")?.addEventListener("change", () => this.updateGuestRequestButton());
     this.view.root.querySelector("#guest-session-request")?.addEventListener("click", () => void this.requestGuestAccess());
-    this.view.root.querySelector("#admin-logout").addEventListener("click", () => this.logout());
     this.view.resource.addEventListener("change", () => { this.scopeId = ""; this.offset = 0; this.activeFilters = {}; this.view.configureFilters(this.view.resource.value, FILTERS[this.view.resource.value]); void this.loadResource(); });
     this.view.root.querySelector("#admin-reload").addEventListener("click", () => { void this.loadResource(); void this.loadVehicles(); });
     this.view.root.querySelector("#admin-metrics-refresh")?.addEventListener("click", () => void this.loadDashboard());
@@ -355,7 +354,7 @@ export class AdministrationController {
     this.view.showGuestSession(session);
     this.onIdentityChange({ type: "guest", session });
     window.clearInterval(this.guestExpiryTimer);
-    const button = this.view.root.querySelector("#public-session-exit");
+    const button = this.view.root.querySelector("#menu-logout");
     if (button) {
       button.hidden = false;
       const update = () => {

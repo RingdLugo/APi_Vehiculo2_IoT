@@ -11,7 +11,7 @@ import { BubbleEffects } from "../ui/BubbleEffects.js?v=20261109-3";
 import { ControlView } from "../ui/ControlView.js?v=20261125-1";
 import { MonitoringView } from "../monitoring/MonitoringView.js?v=20261125-2";
 import { MonitorSynchronizer } from "../monitoring/MonitorSynchronizer.js?v=20261112-1";
-import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-2";
+import { AdministrationController } from "../admin/AdministrationController.js?v=20261210-3";
 
 
 export class ControlApplication {
@@ -77,6 +77,11 @@ export class ControlApplication {
     const authenticated = identity?.type === "account";
     const isAdmin = authenticated && identity.principal.roles.includes("ADMINISTRADOR");
     this.$(".page-shell")?.classList.toggle("admin-session", Boolean(isAdmin));
+    const logoutButton = this.$("#menu-logout");
+    if (logoutButton) {
+      logoutButton.hidden = !identity;
+      logoutButton.querySelector(".nav-label").textContent = guest ? "SALIR DE PRUEBA" : "CERRAR SESIÓN";
+    }
     const visibility = {
       // El rol Administrador se limita al alcance comercial de la práctica 4.3.
       // El comprador ve sus módulos integrados; el invitado solo el control temporal.
@@ -116,8 +121,6 @@ export class ControlApplication {
     else if (guest && ["admin", "monitoring", "vision"].includes(this.currentView)) this.navigateView?.("control");
     this.$("#demo-quick").hidden = false;
     this.syncVisionContext();
-    const guestExit = this.$("#public-session-exit");
-    if (guestExit) guestExit.hidden = !guest;
     this.updateBuyerCapabilities();
   }
   updateBuyerCapabilities() {
@@ -1067,9 +1070,9 @@ export class ControlApplication {
       this.menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
       this.controlNavigation.dataset.open = String(open);
     });
-    const publicExit = this.$("#public-session-exit");
-    publicExit.hidden = !this.api.hasGuestSession();
-    publicExit.addEventListener("click", () => {
+    const menuLogout = this.$("#menu-logout");
+    menuLogout.hidden = !(this.api.hasAccountSession() || this.api.hasGuestSession());
+    menuLogout.addEventListener("click", () => {
       void this.administration.logout();
     });
     this.controlNavigation.querySelectorAll("[data-view-target]").forEach((button) => {

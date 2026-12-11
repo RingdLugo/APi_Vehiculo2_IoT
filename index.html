@@ -24,7 +24,6 @@
           <span class="brand-orbit" aria-hidden="true">✦</span>
           <span><strong>Control IoT</strong><small>WISH RIDE · UNIDAD <span id="header-vehicle-id">05</span></small></span>
         </a>
-        <button class="public-session-exit" id="public-session-exit" type="button" hidden>Salir del control</button>
         <button class="mobile-menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="control-navigation" aria-label="Abrir menú">☰</button>
       </header>
 
@@ -43,6 +42,7 @@
             <button class="sidebar-link" type="button" data-view-target="camera" hidden><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">CÁMARA</span></button>
             <button class="sidebar-link" type="button" data-view-target="voice" hidden><span class="nav-icon" aria-hidden="true">♫</span><span class="nav-label">VOZ IA</span></button>
             <button class="sidebar-link" type="button" data-view-target="admin"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">ADMINISTRACIÓN</span></button>
+            <button class="sidebar-link menu-logout" id="menu-logout" type="button" hidden><span class="nav-icon" aria-hidden="true">↪</span><span class="nav-label">CERRAR SESIÓN</span></button>
           </nav>
 
           <div class="workspace-content">
@@ -279,7 +279,6 @@
               <section class="admin-dashboard" id="admin-dashboard" hidden>
                 <div class="admin-user-bar">
                   <div><span class="admin-user-label">Sesión</span><strong id="admin-user-name">—</strong><span id="admin-user-role" class="admin-role-chip">—</span></div>
-                  <button id="admin-logout" type="button" class="admin-secondary-button">Cerrar sesión</button>
                 </div>
                 <div id="admin-role-notice" class="admin-role-notice" role="status"></div>
                 <div id="admin-dashboard-tabs" class="admin-dashboard-tabs" role="tablist" aria-label="Secciones de administración" hidden>
@@ -346,6 +345,6 @@
         <p>Desarrollado por <strong>Ingrid Alison Porras Lugo</strong> · 2026</p>
       </footer>
     </div>
-    <script type="module" src="./assets/js/main.js?v=20261210-8"></script>
+    <script type="module" src="./assets/js/main.js?v=20261210-9"></script>
   </body>
 </html>
